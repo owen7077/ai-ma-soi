@@ -117,6 +117,10 @@
   }
 
   function resetRoomReadCounts() {
+    dialogue.close();
+    previousView = null;
+    cameraBack.hidden = true;
+    setPin(null);
     for (const r of getFacilityRooms()) {
       roomReadCounts[r.id] = getRoomMessageCount(r.id);
     }
@@ -454,10 +458,111 @@
     });
   }
 
+  const deckPlay = document.getElementById('deckPlay');
+  const deckNext = document.getElementById('deckNext');
+  const deckPhase = document.getElementById('deckPhase');
+  const deckNews = document.getElementById('deckNews');
+
+  const recentEvents = document.getElementById('recentEvents');
+  const cameraBack = document.getElementById('cameraBack');
+  const pinRoom = document.getElementById('pinRoom');
+  let previousView = null;
+  let pinnedRoom = null;
+
+  function setPin(roomId) {
+    pinnedRoom = roomId;
+    pinRoom.setAttribute('aria-pressed', String(Boolean(roomId)));
+    pinRoom.textContent = roomId ? 'Bỏ ghim' : 'Ghim phòng';
+    if (roomId) window.PixelMap.focusRoom(roomId);
+  }
+
+  pinRoom.addEventListener('click', () => {
+    activeChatView = 'MAP';
+    syncCenterNightView();
+    renderFacilityMapView();
+    setPin(pinnedRoom ? null : activeRoomId);
+  });
+
+  cameraBack.addEventListener('click', () => {
+    if (!previousView) return;
+    const { camera, roomId, drawer, view, nightTab, filter, pin } = previousView;
+    previousView = null;
+    cameraBack.hidden = true;
+    closeAllDrawers();
+    activeRoomId = roomId;
+    activeChatView = view;
+    activeNightCenterTab = nightTab;
+    chatFilterPlayerId = filter;
+    if (drawer) setDrawerOpen(drawer, true);
+    renderAll();
+    setPin(pin);
+    const map = window.PixelMap;
+    const opts = { zoom: camera.targetZoom };
+    if (camera.followEnabled) map.setFollowMode(true);
+    else if (camera.focusedRoomId) map.focusRoom(camera.focusedRoomId, opts);
+    else if (camera.focusedPlayerId) map.focusPlayer(camera.focusedPlayerId, opts);
+    else if (camera.mode === 'overview') map.resetCamera();
+    else map.panTo(camera.targetX, camera.targetY, opts);
+  });
+
+  function renderCommandDeck() {
+    const preGame = state.phase === 'PRE_GAME';
+    const day = state.phase === 'DAY';
+    const running = autoChatStatus.running;
+    let phaseTarget = 'btnOpenAnnounceModal';
+    if (day) {
+      phaseTarget = state.timeSlot === 'EVENING' ? 'btnRunVote' : 'btnAdvanceTimeSlot';
+      if (state.pendingHunterShot) phaseTarget = 'btnRunHunterShot';
+    } else if (state.phase === 'NIGHT') {
+      const night = state.currentNight;
+      phaseTarget = night.guardDone && night.seerDone && night.wolfDone && night.witchDone
+        ? 'btnOpenResolveNight' : 'btnRunAllNight';
+    }
+    const controls = [
+      [deckPlay, preGame || day, preGame
+        ? (running ? 'btnPrePauseChat' : 'btnPreAutoChat')
+        : (running ? 'btnPauseChat' : 'btnAutoChat')],
+      [deckNext, preGame || day, preGame ? 'btnPreNextTurn' : 'btnNextTurn'],
+      [deckPhase, preGame || day || state.phase === 'NIGHT', phaseTarget]
+    ];
+    for (const [button, visible, targetId] of controls) {
+      const target = document.getElementById(targetId);
+      button.hidden = !visible;
+      button.dataset.target = targetId;
+      button.disabled = target.disabled;
+      button.textContent = target.textContent;
+    }
+    const events = (state.caseTimeline || []).slice(-3).reverse();
+    if (recentEvents.dataset.latest === (events[0]?.id || 'empty')) return;
+    recentEvents.dataset.latest = events[0]?.id || 'empty';
+    recentEvents.replaceChildren();
+    if (!events.length) recentEvents.textContent = 'Chưa có sự kiện';
+    for (const item of events) {
+      const button = document.createElement('button');
+      button.textContent = item.title;
+      button.title = [item.title, item.detail].filter(Boolean).join(' · ');
+      button.addEventListener('click', () => {
+        if (item.msgId) jumpToPublicMessage(item.msgId);
+        else els.btnCaseTimeline.click();
+      });
+      recentEvents.append(button);
+    }
+  }
+
+  for (const button of [deckPlay, deckNext, deckPhase]) {
+    button.addEventListener('click', () => document.getElementById(button.dataset.target)?.click());
+  }
+  deckNews.addEventListener('click', () => els.btnCaseTimeline.click());
+
   function syncDrawerVisualState(name) {
     const pair = getDrawerPair(name);
     if (!pair) return;
     const open = isDrawerOpen(name);
+    if (open) {
+      for (const other of ['players', 'chat', 'gm']) {
+        if (other !== name && isDrawerOpen(other)) setDrawerOpen(other, false);
+      }
+    }
     if (pair.drawer) pair.drawer.classList.toggle('is-open', open);
     if (pair.trigger) {
       pair.trigger.classList.toggle('active', open);
@@ -898,10 +1003,14 @@
     if (pixelMapMounted || !els.pixelMapCanvas) return;
     if (!window.PixelMap || typeof window.PixelMap.mount !== 'function') return;
     window.PixelMap.mount(els.pixelMapCanvas, {
+      onCameraChange(camera) {
+        if (pinnedRoom && camera.focusedRoomId !== pinnedRoom) setPin(null);
+      },
       onSelectRoom(roomId) {
         if (!roomId) return;
         const alreadyActive = activeRoomId === roomId;
         activeRoomId = roomId;
+        if (pinnedRoom) setPin(roomId);
         markRoomRead(roomId);
         const roomObj = getRoomById(roomId);
         if (alreadyActive) {
@@ -987,51 +1096,15 @@
     els.btnClearChatFilter.classList.toggle('hidden', chatFilterPlayerId === 'ALL');
   }
 
-  let dialogueMessageId = null;
-  let dialoguePages = [];
-  let dialoguePageIndex = 0;
-  function paginateDialogueText(text, maxChars = 230) {
-    const words = String(text || '').split(/\s+/).filter(Boolean);
-    const pages = [];
-    let page = '';
-    for (const word of words) {
-      if (page && page.length + word.length + 1 > maxChars) { pages.push(page); page = ''; }
-      page += `${page ? ' ' : ''}${word}`;
-    }
-    if (page) pages.push(page);
-    return pages.length ? pages : [String(text || '')];
-  }
-  function showDialoguePage() {
-    if (!els.dialogueText || !dialoguePages.length) return;
-    els.dialogueText.textContent = dialoguePages[dialoguePageIndex];
-    els.dialoguePage.textContent = `${dialoguePageIndex + 1}/${dialoguePages.length}`;
-  }
-  function openCompactDialogue(message) {
-    const text = String(message.content || '').trim();
-    if (!text) return;
-    dialoguePages = paginateDialogueText(text);
-    dialoguePageIndex = 0;
-    dialogueMessageId = message.id;
-    const player = (state.players || []).find((p) => p.id === message.playerId);
-    els.dialogueName.textContent = message.playerName || 'Quản trò';
-    els.dialoguePortrait.innerHTML = player ? renderAvatar(player.name, player.occupation || '', { alive: player.alive, size: 54, stress: player.stress, mentalState: player.mentalState }) : '<span>👑</span>';
-    els.compactDialogue.classList.remove('hidden');
-    showDialoguePage();
-  }
-  function advanceCompactDialogue() {
-    if (!dialoguePages.length) return;
-    if (dialoguePageIndex + 1 < dialoguePages.length) { dialoguePageIndex += 1; showDialoguePage(); }
-    else { els.compactDialogue.classList.add('hidden'); dialoguePages = []; dialogueMessageId = null; }
-  }
-  function closeCompactDialogue() {
-    els.compactDialogue.classList.add('hidden');
-    dialoguePages = [];
-    dialogueMessageId = null;
-  }
+  const dialogue = window.createDialogue(
+    els, renderAvatar, id => state.players.find(p => p.id === id), () => autoChatStatus.running
+  );
+
   function renderPublicChat() {
     const reveal = els.toggleRevealRoles.checked;
     syncChatFilterDropdown();
 
+    dialogue.changeRoom(activeRoomId);
     const splitRoom = isSplitRoomTime();
     const isPlayerFiltered = chatFilterPlayerId !== 'ALL';
 
@@ -1118,7 +1191,7 @@
     els.publicChatFeed.innerHTML = filteredMessages.map((m) => {
       const isNew = !seenMsgIds.has(m.id);
       const newCls = isNew ? ' msg-new' : '';
-      if (isNew && ['PLAYER', 'AI', 'VOTE', 'DEFENSE', 'LAST_WORDS', 'HUNTER_SHOT', 'DUEL'].includes(m.type)) openCompactDialogue(m);
+      if (isNew && ['PLAYER', 'AI', 'VOTE', 'DEFENSE', 'LAST_WORDS', 'HUNTER_SHOT', 'DUEL'].includes(m.type)) dialogue.open(m, activeRoomId);
 
       if (m.type === 'SYSTEM') {
         return `<div class="msg-system${newCls}" data-msg-id="${escapeHtml(m.id)}">${escapeHtml(m.content)}</div>`;
@@ -1266,7 +1339,7 @@
       return `
         <div class="dm-bubble ${isGm ? 'dm-gm' : 'dm-ai'}">
           <div class="msg-meta" style="margin-bottom:4px;">
-            <strong>${isGm ? `👑 Quản trò → ${role ? role.emoji + ' ' + d.playerName : ''}` : `${role ? role.emoji : ''} ${escapeHtml(d.playerName)}`}</strong>
+            <strong>${isGm ? `👑 Quản trò → ${role ? role.emoji + ' ' + escapeHtml(d.playerName) : ''}` : `${role ? role.emoji : ''} ${escapeHtml(d.playerName)}`}</strong>
             <span class="msg-time">Đêm ${d.dayNumber} · ${escapeHtml(d.timestamp)}</span>
             ${thoughtBtnHtml}
           </div>
@@ -1459,6 +1532,13 @@
     const nextTimeSlot = state.timeSlot || (nextPhase === 'DAY' ? 'MORNING' : 'PRE_GAME');
 
     const phaseChanged = nextPhase !== prevPhaseSnapshot;
+    if (phaseChanged || nextDayNumber !== prevDaySnapshot || nextTimeSlot !== prevSlotSnapshot) {
+      dialogue.close();
+      previousView = null;
+      cameraBack.hidden = true;
+      setPin(null);
+      if (prevPhaseSnapshot && nextPhase !== 'LOBBY') window.gameSound.cue(nextPhase);
+    }
     const dayChanged = nextPhase === 'DAY' && nextDayNumber !== prevDaySnapshot;
     const slotChanged = nextPhase === 'DAY' && nextTimeSlot !== prevSlotSnapshot;
 
@@ -1605,6 +1685,7 @@
     renderHunterBanner();
     if (state.phase === 'DAY') renderDayControls();
     syncCenterNightView();
+    renderCommandDeck();
     renderRoomTabsBar();
     renderMiniStage();
     renderPlayersList();
@@ -2227,6 +2308,8 @@
     els.cfgOpenRouterModel.value = config.openrouterModel || 'google/gemini-2.5-flash';
     els.cfgOpenRouterGeniusModel.value = config.openrouterGeniusModel || '';
     els.cfgOpenRouterBaseUrl.value = config.openrouterBaseUrl || 'https://openrouter.ai/api/v1';
+    document.getElementById('allowSelfHeal').checked = config.allowWitchSelfHeal !== false;
+    document.getElementById('sessionKeys').classList.toggle('hidden', Boolean(config.secureStorageAvailable));
     els.cfgTurnDelay.value = String(config.turnDelayMs || 2200);
     els.cfgDelayLabel.textContent = `${els.cfgTurnDelay.value} ms`;
     els.testResultBox.classList.add('hidden');
@@ -2251,6 +2334,7 @@
       openrouterModel: els.cfgOpenRouterModel.value.trim() || 'google/gemini-2.5-flash',
       openrouterGeniusModel: els.cfgOpenRouterGeniusModel.value.trim(),
       openrouterBaseUrl: els.cfgOpenRouterBaseUrl.value.trim() || 'https://openrouter.ai/api/v1',
+      allowWitchSelfHeal: document.getElementById("allowSelfHeal").checked,
       turnDelayMs: Number(els.cfgTurnDelay.value) || 2200
     };
   }
@@ -2431,15 +2515,6 @@
   });
 
   els.btnSettings.addEventListener('click', openSettingsModal);
-  els.dialogueText.addEventListener('click', advanceCompactDialogue);
-  els.dialogueText.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); advanceCompactDialogue(); }
-  });
-  els.dialoguePortrait.addEventListener('click', advanceCompactDialogue);
-  els.btnCloseDialogue.addEventListener('click', (event) => { event.stopPropagation(); closeCompactDialogue(); });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !els.compactDialogue.classList.contains('hidden')) closeCompactDialogue();
-  });
   els.providerPill.addEventListener('click', openSettingsModal);
   els.btnLoadGeminiModels.addEventListener('click', () => handleLoadModels(els.geminiModelsList));
   els.btnLoadOpenRouterModels.addEventListener('click', () => handleLoadModels(els.openRouterModelsList));
@@ -2464,7 +2539,12 @@
   });
 
   els.btnSaveSettings.addEventListener('click', async () => {
-    config = await window.api.saveConfig(readSettingsForm());
+    try {
+      config = await window.api.saveConfig(readSettingsForm());
+    } catch {
+      showToast('Không thể lưu cài đặt. Kiểm tra kho khóa và quyền ghi tệp.');
+      return;
+    }
     els.settingsModal.classList.add('hidden');
     updateProviderPill();
     showToast('Đã lưu cài đặt AI v5.1!', true);
@@ -2473,6 +2553,18 @@
   // #6 Spotlight Stage click-to-dismiss
   if (els.spotlightOverlay) {
     els.spotlightOverlay.addEventListener('click', hideSpotlight);
+  }
+
+  for (const name of ['players', 'chat', 'gm']) {
+    const { trigger, drawer } = getDrawerPair(name);
+    trigger.addEventListener('click', () => {
+      if (config.focusMode) els.btnToggleFocusMode.click();
+      setDrawerOpen(name, !isDrawerOpen(name));
+    });
+    drawer.querySelector('.drawer-close-btn').addEventListener('click', () => {
+      setDrawerOpen(name, false);
+      trigger.focus();
+    });
   }
 
   // v5 Map-First Drawer checkbox listeners (keep .is-open, aria-expanded, and view toggle in sync)
@@ -2581,6 +2673,7 @@
       const roomId = btn.getAttribute('data-room-tab');
       if (!roomId) return;
       activeRoomId = roomId;
+      if (pinnedRoom) setPin(roomId);
       markRoomRead(roomId);
       renderAll();
       if (autoChatStatus.running && state.phase === 'DAY' && !parallelRoomsMode) {
@@ -2862,7 +2955,24 @@
 
   function jumpToPublicMessage(msgId) {
     if (!msgId) return;
+    const message = state.publicMessages.find(m => m.id === msgId);
+    if (!message) {
+      showToast('Tin gốc không còn trong lịch sử.');
+      return;
+    }
     if (els.timelineModal) els.timelineModal.classList.add('hidden');
+    if (config.focusMode) els.btnToggleFocusMode.click();
+    if (!previousView) {
+      previousView = {
+        camera: window.PixelMap.getCameraState(), roomId: activeRoomId,
+        drawer: ['players', 'chat', 'gm'].find(isDrawerOpen), view: activeChatView,
+        nightTab: activeNightCenterTab, filter: chatFilterPlayerId, pin: pinnedRoom
+      };
+    }
+    cameraBack.hidden = false;
+    setPin(null);
+    const room = message.crimeScene?.roomId || message.roomId;
+    if (window.PixelMap.ROOMS[room]) activeRoomId = room;
     if (state.phase === 'NIGHT') {
       activeNightCenterTab = 'DAY_CHAT';
     } else {
@@ -2872,13 +2982,11 @@
     if (isMapFirstLayout) {
       setDrawerOpen('chat', true);
     }
-    syncCenterNightView();
-    renderPlayersList();
-    renderMiniStage();
-    renderPublicChat();
+    renderAll();
+    window.PixelMap.focusRoom(activeRoomId);
     const targetEl = els.publicChatFeed.querySelector(`[data-msg-id="${CSS.escape(msgId)}"]`);
     if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      requestAnimationFrame(() => targetEl.scrollIntoView({ block: 'center' }));
       targetEl.classList.remove('msg-flash');
       void targetEl.offsetWidth;
       targetEl.classList.add('msg-flash');
@@ -3705,7 +3813,8 @@
   window.api.onTyping((info) => {
     typingInfo = info;
     if (info) {
-      const label = info.playerName || 'AI';
+      const rooms = info.roomIds?.map(id => getRoomById(id).name).join(', ');
+      const label = rooms ? `Đang xử lý song song · ${rooms}` : info.playerName || 'AI';
       els.typingText.textContent = label.includes('song song') || label.endsWith('...')
         ? label
         : `${label} đang suy nghĩ...`;
@@ -3721,7 +3830,10 @@
     }
   });
   window.api.onAutoChatStatus((status) => {
+    const changed = autoChatStatus.running !== status.running;
     autoChatStatus = status;
+    if (changed) dialogue.reschedule();
+    renderCommandDeck();
     els.btnPreAutoChat.classList.toggle('hidden', autoChatStatus.running);
     els.btnPrePauseChat.classList.toggle('hidden', !autoChatStatus.running);
     els.btnAutoChat.classList.toggle('hidden', autoChatStatus.running);

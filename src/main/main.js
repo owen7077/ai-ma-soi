@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, safeStorage } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { ConfigStore } = require('./configStore');
@@ -31,6 +31,8 @@ let engine = null;
 
 // Auto-discussion controller
 let autoChatRunning = false;
+let readingDialogue = false;
+let autoLoopId = 0;
 let currentAbortController = null;
 let busyGenerating = false;
 let interruptedForGm = false;
@@ -106,11 +108,12 @@ function normalizeRoomFilter(roomIdFilter) {
 }
 
 async function runAutoChatLoop(initialRoomFilter = undefined) {
+  const loopId = ++autoLoopId;
   if (initialRoomFilter !== undefined) {
     activeRoomFilter = initialRoomFilter;
   }
-  while (autoChatRunning && (engine.phase === 'DAY' || engine.phase === 'PRE_GAME')) {
-    if (busyGenerating) {
+  while (loopId === autoLoopId && autoChatRunning && (engine.phase === 'DAY' || engine.phase === 'PRE_GAME')) {
+    if (busyGenerating || readingDialogue) {
       await new Promise((r) => setTimeout(r, 200));
       continue;
     }
@@ -218,7 +221,7 @@ function createWindow() {
     height: 900,
     minWidth: 1100,
     minHeight: 720,
-    title: 'AI Ma Sói v5.0 — Pixel World',
+    title: 'AI Ma Sói v5.2 — Pixel World',
     backgroundColor: '#0f172a',
     autoHideMenuBar: true,
     webPreferences: {
@@ -228,6 +231,7 @@ function createWindow() {
     }
   });
 
+  mainWindow.webContents.on('did-start-loading', () => { readingDialogue = false; });
   mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
 
   if (process.env.AIMASOI_SMOKE_TEST === '1') {
@@ -258,6 +262,9 @@ function createWindow() {
 }
 
 function registerIpcHandlers() {
+  ipcMain.on('game:readingDialogue', (event, value) => {
+    if (event.sender === mainWindow?.webContents) readingDialogue = value === true;
+  });
   ipcMain.handle('meta:get', () => {
     let personas = {};
     try {
@@ -892,7 +899,7 @@ function registerIpcHandlers() {
 
 app.whenReady().then(() => {
   const userDataDir = app.getPath('userData');
-  configStore = new ConfigStore(userDataDir);
+  configStore = new ConfigStore(userDataDir, safeStorage);
   historyStore = new HistoryStore(userDataDir);
   aiClient = new AIClient(() => configStore.get());
   engine = new GameEngine(aiClient);

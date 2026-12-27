@@ -1,6 +1,6 @@
 {
   "name": "ai-ma-soi",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "description": "AI Ma Sói v5.1 — Pixel World: private bedroom keys, night dorm routing, dusk/night/dawn pacing, natural Vietnamese dialogue, and compact HUD",
   "main": "src/main/main.js",
   "scripts": {
@@ -32,7 +32,7 @@
       ]
     },
     "portable": {
-      "artifactName": "AI-Ma-Soi-v5.1-Portable.exe"
+      "artifactName": "AI-Ma-Soi-v5.2-Portable.exe"
     }
   },
   "devDependencies": {

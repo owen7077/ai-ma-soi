@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DEFAULT_CONFIG = {
+  allowWitchSelfHeal: true,
   provider: 'gemini', // 'gemini' | 'openrouter' | 'demo'
   geminiApiKey: '',
   geminiModel: 'gemini-2.5-flash',
@@ -22,7 +23,10 @@ const DEFAULT_CONFIG = {
 };
 
 class ConfigStore {
-  constructor(userDataDir) {
+  constructor(userDataDir, storage = null) {
+    this.storage = storage;
+    this.sealed = {};
+    this.keyNames = ['geminiApiKey', 'openrouterApiKey'];
     this.filePath = path.join(userDataDir, 'ai-ma-soi-config.json');
     this.config = { ...DEFAULT_CONFIG };
     this.load();
@@ -33,7 +37,22 @@ class ConfigStore {
       if (fs.existsSync(this.filePath)) {
         const raw = fs.readFileSync(this.filePath, 'utf8');
         const parsed = JSON.parse(raw);
-        this.config = { ...DEFAULT_CONFIG, ...parsed };
+        const { encryptedKeys = {}, ...settings } = parsed;
+        this.sealed = encryptedKeys;
+        this.config = { ...DEFAULT_CONFIG, ...settings };
+        const legacy = this.keyNames.some(key => settings[key]);
+        for (const key of this.keyNames) {
+          if (!this.sealed[key] || !this.canSeal()) continue;
+          try {
+            this.config[key] = this.storage.decryptString(Buffer.from(this.sealed[key], 'base64'));
+          } catch {
+            console.warn('Không thể mở khóa API đã lưu:', key);
+          }
+        }
+        if (legacy && this.canSeal()) {
+          try { this.save(settings); }
+          catch { console.warn('Không thể chuyển khóa API cũ sang kho bảo mật.'); }
+        }
       }
     } catch (err) {
       console.error('[ConfigStore] Failed to load config:', err.message);
@@ -52,20 +71,39 @@ class ConfigStore {
     return this.get();
   }
 
+  canSeal() {
+    return Boolean(this.storage?.isEncryptionAvailable() &&
+      (process.platform !== 'linux' || this.storage.getSelectedStorageBackend() !== 'basic_text'));
+  }
+
   get() {
-    return { ...this.config };
+    return { ...this.config, secureStorageAvailable: this.canSeal() };
   }
 
   save(partial) {
-    this.config = { ...this.config, ...partial };
+    const updated = { ...this.config, ...partial };
+    const sealed = { ...this.sealed };
     try {
       const dir = path.dirname(this.filePath);
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }
-      fs.writeFileSync(this.filePath, JSON.stringify(this.config, null, 2), 'utf8');
+      const settings = { ...updated };
+      delete settings.secureStorageAvailable;
+      for (const key of this.keyNames) {
+        delete settings[key];
+        if (!Object.hasOwn(partial, key)) continue;
+        const value = partial[key];
+        if (!value && this.config[key]) delete sealed[key];
+        else if (value && this.canSeal()) sealed[key] = this.storage.encryptString(value).toString('base64');
+      }
+      const temp = this.filePath + '.tmp';
+      fs.writeFileSync(temp, JSON.stringify({ ...settings, encryptedKeys: sealed }, null, 2), { mode: 0o600 });
+      fs.renameSync(temp, this.filePath);
+      this.sealed = sealed;
+      this.config = updated;
     } catch (err) {
-      console.error('[ConfigStore] Failed to save config:', err.message);
+      throw new Error('Không thể lưu cấu hình an toàn.', { cause: err });
     }
     return this.get();
   }

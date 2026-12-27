@@ -313,7 +313,7 @@ async function runTests() {
   assert.ok(insiderPrompt.includes('SECRET_WHISPER_Linh_TO_Huy'), 'Whisper participant must see their own whisper in secret memory!');
   console.log('✓ 6. Rule announcement, information isolation, Trust Graph & Secret Whisper verified');
 
-  // Night 1 Guard block + Night 2 Guard consecutive rule + Witch Heal & Poison
+  // Night 1 Guard block + Night 2 Guard consecutive rule and poison
   engine.startNight();
   nightActionScript = { guardTarget: 'Khánh', wolfTarget: 'Khánh', witchHeal: false, witchPoisonTarget: null };
   await engine.runNightRoleAction('GUARD');
@@ -332,7 +332,7 @@ async function runTests() {
   assert.ok(!capturedPrompts[capturedPrompts.length - 1].userPrompt.includes('WOLF_SECRET_FRAME_PLAN_TRANG'), 'Villager must NEVER see wolfFramePlan!');
 
   engine.startNight();
-  nightActionScript = { guardTarget: 'Khánh', wolfTarget: 'Vy', witchHeal: true, witchPoisonTarget: 'Đức' };
+  nightActionScript = { guardTarget: 'Vy', wolfTarget: 'Vy', witchHeal: false, witchPoisonTarget: 'Đức' };
   await engine.runNightRoleAction('GUARD');
   assert.notStrictEqual(engine.currentNight.guardTargetId, 'p5', 'Guard must NOT protect same player 2 nights in a row');
   await engine.runNightRoleAction('WEREWOLF');
@@ -455,6 +455,18 @@ async function runTests() {
   assert.strictEqual(store2.get().uiFontSize, 'lg');
   assert.strictEqual(store2.get().focusMode, true);
   assert.strictEqual(store2.get().cctvMode, true);
+  store2.save({ geminiApiKey: 'session-only-test' });
+  assert.ok(!fs.readFileSync(store2.filePath, 'utf8').includes('session-only-test'));
+  const keyring = {
+    isEncryptionAvailable: () => true,
+    getSelectedStorageBackend: () => 'test',
+    encryptString: value => Buffer.from(value),
+    decryptString: bytes => bytes.toString()
+  };
+  const secure = new ConfigStore(tmpDir, keyring);
+  secure.save({ openrouterApiKey: 'keyring-test-value' });
+  assert.ok(!fs.readFileSync(secure.filePath, 'utf8').includes('keyring-test-value'));
+  assert.strictEqual(new ConfigStore(tmpDir, keyring).get().openrouterApiKey, 'keyring-test-value');
   fs.rmSync(tmpDir, { recursive: true, force: true });
   console.log('✓ 11. ConfigStore v3.0 multi-model, appearance & cctvMode persistence verified');
 
@@ -841,7 +853,63 @@ async function runTests() {
   assert.strictEqual(eveningTurn.turns[0].message.roomId, 'HALL');
   console.log('✓ 19. v4.1 Parallel Multi-Room Simulation (simultaneous turns + 100% strict room isolation) verified');
 
-  console.log('=== ALL 19 TESTS PASSED! ===');
+  const roleCalls = [];
+  const rules = new GameEngine({
+    getConfig: () => ({ allowWitchSelfHeal: false }),
+    async generateJSON({ mockContext, userPrompt }) {
+      roleCalls.push({ mockContext, userPrompt });
+      return { data: { target: 'Huy', messageToGm: 'Đề xuất Huy', useHeal: true, usePoison: true, poisonTarget: 'Senku' } };
+    }
+  });
+  rules.startGame(v4Cast);
+  rules.announceRulesAndStartDay1();
+  rules.startNight();
+  assert.ok(rules.getAlivePlayers().every(p => p.roomId !== 'HALL'));
+  await rules.runNightRoleAction('WEREWOLF');
+  assert.strictEqual(roleCalls.length, 2);
+  assert.ok(roleCalls[1].userPrompt.includes('Đề xuất Huy'));
+  assert.ok(!rules.publicMessages.some(m => m.content.includes('Đề xuất Huy')));
+  await rules.runNightRoleAction('WITCH');
+  assert.strictEqual(rules.currentNight.witchHealUsed, false);
+  assert.strictEqual(rules.currentNight.witchPoisonTargetId, 'v4');
+  const victimRoom = rules.getPlayerById('v6').roomId;
+  rules.resolveNightAndStartDay();
+  assert.strictEqual(rules.pendingHunterShot, null);
+  assert.strictEqual(rules.activeCrimeScene.roomId, victimRoom);
+  rules.startGame(v4Cast);
+  rules.announceRulesAndStartDay1();
+  rules.startNight();
+  rules.currentNight.wolfTargetId = 'v8';
+  await rules.runNightRoleAction('WITCH');
+  assert.strictEqual(rules.currentNight.witchHealUsed, true);
+  assert.strictEqual(rules.currentNight.witchPoisonTargetId, null);
+  console.log('✓ 20. Wolf deliberation, dorms, witch limits and poisoned hunter');
+
+  let ballotCount = 0;
+  const ballot = new GameEngine({
+    async generateJSON({ mockContext, userPrompt }) {
+      const options = mockContext.alivePlayers;
+      const runoff = options.length === 2;
+      const voter = v4Cast.find(p => p.name === mockContext.playerName);
+      if (voter.id === 'v1') assert.ok(userPrompt.includes('SEEN_IN_ROOM'));
+      if (voter.id === 'v2') assert.ok(!userPrompt.includes('SEEN_IN_ROOM'));
+      ballotCount++;
+      return { data: { target: runoff ? options[0].name : options[voter.seat % 2].name } };
+    }
+  });
+  ballot.startGame(v4Cast.slice(0, 10));
+  ballot.announceRulesAndStartDay1();
+  ballot.timeSlot = 'MORNING';
+  ballot.roomAlibis.v1 = [{ roomId: 'MEDBAY', dayNumber: 1, timeSlot: 'MORNING' }];
+  ballot.roomAlibis.v2 = [];
+  ballot._addPublicMessage({ type: 'PLAYER', playerName: 'Test', roomId: 'MEDBAY', content: 'SEEN_IN_ROOM' });
+  ballot.timeSlot = 'EVENING';
+  const runoff = await ballot.runDayVoteRound();
+  assert.strictEqual(ballotCount, 20);
+  assert.ok(runoff.recommendedLynchId);
+  console.log('✓ 21. One runoff with only tied candidates and private room recollection');
+
+  console.log('=== ALL 21 TESTS PASSED! ===');
 }
 
 runTests().catch((err) => {

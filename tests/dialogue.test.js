@@ -282,6 +282,15 @@ async function runDialogueTests() {
     assert.ok(countVietnameseWords(orRes.data.speech) <= 20, `OpenRouter ordinary ramble must condense cleanly, got: "${orRes.data.speech}"`);
     assert.strictEqual(orRes.thoughtDetail.analysis, 'Giữ phân tích đủ sâu');
 
+    const goodFetch = global.fetch;
+    let rateCalls = 0;
+    global.fetch = async (...args) => {
+      if (++rateCalls > 2) return goodFetch(...args);
+      return { ok: false, status: 429, headers: { get: () => '1' }, text: async () => 'Too many requests' };
+    };
+    await orClient.generateJSON({ systemPrompt: 'Test', userPrompt: 'Test' });
+    assert.strictEqual(rateCalls, 3, 'Recover after two consecutive 429 responses');
+
     // 7b. Gemini: thinking MAX_TOKENS empty output falls back to non-thinking automatically
     let geminiCalls = 0;
     global.fetch = async (_url, opts) => {

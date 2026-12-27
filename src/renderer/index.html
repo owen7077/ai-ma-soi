@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
-  <title>AI Ma Sói v5.1 — Pixel World</title>
+  <title>AI Ma Sói v5.2 — Pixel World</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="ui-compact.css" />
 </head>
@@ -15,7 +15,7 @@
       <div class="brand">
         <span class="brand-logo">🐺</span>
         <div>
-          <div class="brand-title">AI Ma Sói <span class="version-tag">v5.1</span></div>
+          <div class="brand-title">AI Ma Sói <span class="version-tag">v5.2</span></div>
           <div class="brand-sub">Pixel World · 2.5D Facility · Quản Trò</div>
         </div>
       </div>
@@ -107,11 +107,8 @@
     <div class="lobby-card">
       <div class="lobby-header">
         <div>
-          <h1>Thiết lập Death Game Ma Sói (<span id="lobbyCountTitle">10</span> AI — Facility Edition)</h1>
-          <p class="muted">
-            Hỗ trợ <strong>10–13 người chơi</strong> với <strong>7 vai trò</strong>, <strong>6 phòng tách biệt</strong> &amp; 4 thiên tài đặc biệt (L, Senku, Phương Nguyên, Trác Phàm).
-            Chọn tư duy đặc biệt để tự động điền nhân vật gốc!
-          </p>
+          <h1>Khu Cách Ly</h1>
+          <p class="muted">Thiết lập ván Ma Sói cho <strong id="lobbyCountTitle">10</strong> nhân vật AI.</p>
         </div>
         <div class="lobby-actions">
           <button id="btnLoadSurvivors" class="btn btn-secondary hidden" title="Giữ lại những người sống sót từ mùa trước">🏅 Nhập Cựu binh mùa trước</button>
@@ -162,6 +159,35 @@
     <input type="checkbox" id="drawerPlayersToggle" class="drawer-toggle-input" aria-hidden="true" />
     <input type="checkbox" id="drawerChatToggle" class="drawer-toggle-input" aria-hidden="true" />
     <input type="checkbox" id="drawerGmToggle" class="drawer-toggle-input" aria-hidden="true" />
+
+    <div class="command-deck" aria-label="Điều khiển Quản trò">
+      <div class="command-actions">
+        <button type="button" id="deckPlay" class="btn btn-secondary">Chạy tự động</button>
+        <button type="button" id="deckNext" class="btn btn-secondary">Lượt tiếp</button>
+        <button type="button" id="deckPhase" class="btn btn-primary">Công bố luật</button>
+      </div>
+    <!-- DRAWER TRIGGERS DOCK -->
+    <div id="drawerDock" class="drawer-dock" role="toolbar" aria-label="Ngăn kéo giao diện">
+      <button type="button" id="btnDrawerPlayers" class="hud-drawer-btn" data-drawer-trigger="players" title="Mở / Thu gọn danh sách Người chơi" aria-controls="playersDrawer" aria-expanded="false">
+        <span>👥 Người chơi</span>
+        <span class="hud-count-pill">(<span id="aliveCount">10</span>/<span id="totalPlayersCount">10</span>)</span>
+      </button>
+      <button type="button" id="btnDrawerChat" class="hud-drawer-btn" data-drawer-trigger="chat" title="Mở / Thu gọn ngăn Hội thoại &amp; DM Ban Đêm" aria-controls="chatDrawer" aria-expanded="false">
+        <span>💬 Hội thoại</span>
+      </button>
+      <button type="button" id="btnDrawerGm" class="hud-drawer-btn" data-drawer-trigger="gm" title="Mở / Thu gọn ngăn Điều khiển Quản trò" aria-controls="gmDrawer" aria-expanded="false">
+        <span>🎛️ Quản trò</span>
+      </button>
+    </div>
+
+    </div>
+    <div class="deck-news">
+      <button id="deckNews" title="Xem toàn bộ dòng thời gian">Tin quan trọng ↗</button>
+      <div id="recentEvents"></div>
+      <button id="cameraBack" hidden>↶ Quay lại</button>
+      <button id="pinRoom" aria-pressed="false">Ghim phòng</button>
+      <button id="soundToggle" aria-pressed="false">Bật âm thanh</button>
+    </div>
 
     <!-- PRIMARY FULL-VIEWPORT PIXEL WORLD STAGE -->
     <section id="worldStage" class="world-stage" aria-label="Sân khấu bản đồ cơ sở 2.5D">
@@ -233,20 +259,6 @@
           <!-- MINI LIVE STAGE (clickable avatars) -->
           <div id="miniStage" class="mini-stage hidden"></div>
 
-          <!-- DRAWER TRIGGERS DOCK -->
-          <div id="drawerDock" class="drawer-dock" role="toolbar" aria-label="Ngăn kéo giao diện">
-            <label for="drawerPlayersToggle" id="btnDrawerPlayers" class="hud-drawer-btn" data-drawer-trigger="players" title="Mở / Thu gọn danh sách Người chơi">
-              <span>👥 Người chơi</span>
-              <span class="hud-count-pill">(<span id="aliveCount">10</span>/<span id="totalPlayersCount">10</span>)</span>
-            </label>
-            <label for="drawerChatToggle" id="btnDrawerChat" class="hud-drawer-btn" data-drawer-trigger="chat" title="Mở / Thu gọn ngăn Hội thoại &amp; DM Ban Đêm">
-              <span>💬 Hội thoại</span>
-            </label>
-            <label for="drawerGmToggle" id="btnDrawerGm" class="hud-drawer-btn" data-drawer-trigger="gm" title="Mở / Thu gọn ngăn Điều khiển Quản trò">
-              <span>🎛️ Quản trò</span>
-            </label>
-          </div>
-
           <!-- STAGE VIEW MODE SWITCH (MAP FIRST) -->
           <div id="chatViewToggle" class="view-mode-switch">
             <button type="button" class="view-mode-btn active" data-chat-view="MAP">🗺️ Bản đồ</button>
@@ -261,7 +273,7 @@
     <aside id="playersDrawer" class="panel panel-left world-drawer drawer-left" data-drawer="players" aria-label="Danh sách người chơi">
       <div class="panel-header drawer-header">
         <h2>👥 Người chơi</h2>
-        <label for="drawerPlayersToggle" class="icon-btn drawer-close-btn" title="Thu gọn danh sách Người chơi" aria-label="Thu gọn danh sách Người chơi">✕</label>
+        <button type="button" class="icon-btn drawer-close-btn" title="Thu gọn danh sách Người chơi" aria-label="Thu gọn danh sách Người chơi">✕</button>
       </div>
       <div id="playersList" class="players-list"></div>
     </aside>
@@ -270,7 +282,7 @@
     <section id="chatDrawer" class="panel panel-center world-drawer drawer-right" data-drawer="chat" aria-label="Hội thoại phòng và DM Ban Đêm">
       <div class="panel-header drawer-header chat-header">
         <h2>💬 Hội thoại &amp; DM</h2>
-        <label for="drawerChatToggle" class="icon-btn drawer-close-btn" title="Thu gọn khung Hội thoại" aria-label="Thu gọn khung Hội thoại">✕</label>
+        <button type="button" class="icon-btn drawer-close-btn" title="Thu gọn khung Hội thoại" aria-label="Thu gọn khung Hội thoại">✕</button>
       </div>
 
       <!-- NIGHT CENTER TABS (visible only during NIGHT) -->
@@ -333,7 +345,7 @@
     <aside id="gmDrawer" class="panel panel-right world-drawer drawer-gm" data-drawer="gm" aria-label="Điều khiển Quản trò">
       <div class="panel-header drawer-header">
         <h2>🎛️ Điều khiển Quản trò</h2>
-        <label for="drawerGmToggle" class="icon-btn drawer-close-btn" title="Thu gọn bảng Quản trò" aria-label="Thu gọn bảng Quản trò">✕</label>
+        <button type="button" class="icon-btn drawer-close-btn" title="Thu gọn bảng Quản trò" aria-label="Thu gọn bảng Quản trò">✕</button>
       </div>
 
       <!-- PRE-GAME CONTROLS -->
@@ -392,21 +404,21 @@
             <span>1. 🛡️ Gọi Bảo vệ</span>
             <span id="statusGuard" class="step-status">Chờ</span>
           </button>
+          <button id="btnCallSeer" class="btn btn-secondary night-role-btn">
+            <span>2. 🔮 Gọi Tiên tri</span>
+            <span id="statusSeer" class="step-status">Chờ</span>
+          </button>
           <button id="btnCallWolf" class="btn btn-secondary night-role-btn">
-            <span>2. 🐺 Gọi Ma Sói</span>
+            <span>3. 🐺 Họp bầy Sói</span>
             <span id="statusWolf" class="step-status">Chờ</span>
           </button>
           <button id="btnCallWitch" class="btn btn-secondary night-role-btn">
-            <span>3. 🧪 Gọi Phù thủy</span>
+            <span>4. 🧪 Gọi Phù thủy</span>
             <span id="statusWitch" class="step-status">Chờ</span>
-          </button>
-          <button id="btnCallSeer" class="btn btn-secondary night-role-btn">
-            <span>4. 🔮 Gọi Tiên tri</span>
-            <span id="statusSeer" class="step-status">Chờ</span>
           </button>
         </div>
         <div class="control-row" style="margin-top: 8px;">
-          <button id="btnRunAllNight" class="btn btn-night flex-1">⚡ Gọi lần lượt cả 4 role</button>
+          <button id="btnRunAllNight" class="btn btn-night flex-1">⚡ Gọi các vai còn lại</button>
         </div>
 
         <div id="nightSummaryCard" class="night-summary-card"></div>
@@ -461,7 +473,7 @@
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-card modal-wide">
       <div class="modal-header">
-        <h2>⚙️ Cài đặt AI &amp; Hệ thống (v5.1 — Pixel World)</h2>
+        <h2>⚙️ Cài đặt AI &amp; Hệ thống (v5.2 — Pixel World)</h2>
         <button class="icon-btn" data-close-modal="settingsModal">✕</button>
       </div>
       <div class="modal-body">
@@ -535,7 +547,7 @@
         </div>
 
         <div id="cfgDemoNotice" class="info-banner hidden">
-          Chế độ Demo Offline v5.1 — Pixel World giả lập đầy đủ (10–13 AI · 6 phòng chạy song song · 7 vai trò · Hiện trường vụ án · Suy sụp/Thức tỉnh · Thợ săn · Tiên tri) mà không tốn API.
+          Chế độ Demo Offline v5.2 — Pixel World giả lập đầy đủ (10–13 AI · 6 phòng chạy song song · 7 vai trò · Hiện trường vụ án · Suy sụp/Thức tỉnh · Thợ săn · Tiên tri) mà không tốn API.
         </div>
 
         <div class="form-group">
@@ -543,6 +555,8 @@
           <input id="cfgTurnDelay" type="range" min="600" max="6000" step="200" value="2200" />
         </div>
 
+        <label><input type="checkbox" id="allowSelfHeal" /> Cho phép Phù thủy tự cứu (tối đa một bình mỗi đêm)</label>
+        <p class="muted small hidden" id="sessionKeys">Máy này chỉ giữ khóa API trong phiên đang chạy. Khi lưu, khóa cũ dạng văn bản sẽ được xóa khỏi tệp cấu hình.</p>
         <div id="testResultBox" class="test-result hidden"></div>
       </div>
       <div class="modal-footer">
@@ -863,6 +877,8 @@
 
   <script src="avatars.js"></script>
   <script src="pixelMap.js"></script>
+  <script src="dialogue.js"></script>
+  <script src="sound.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

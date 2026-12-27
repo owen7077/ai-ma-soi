@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('api', {
   gmPrivateDm: (roleId, text) => ipcRenderer.invoke('game:gmPrivateDm', { roleId, text }),
 
   startAutoChat: (opts) => ipcRenderer.invoke('game:startAutoChat', opts),
+  readingDialogue: (active) => ipcRenderer.send('game:readingDialogue', active),
   pauseAutoChat: () => ipcRenderer.invoke('game:pauseAutoChat'),
   nextTurn: (specificPlayerId, roomIdFilter, parallelAllRooms) => ipcRenderer.invoke('game:nextTurn', { specificPlayerId, roomIdFilter, parallelAllRooms }),
   advanceTimeSlot: (nextSlot) => ipcRenderer.invoke('game:advanceTimeSlot', nextSlot),

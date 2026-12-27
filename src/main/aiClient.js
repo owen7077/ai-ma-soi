@@ -988,12 +988,21 @@ async function fetchWithTimeout(url, options = {}, externalSignal = null, timeou
   }
 }
 
+function setRetryPolicy(err, response) {
+  err.isRetryable = isRetryableStatus(response.status);
+  const header = response.headers?.get?.('retry-after');
+  if (!header) return;
+  const ms = Number.isFinite(Number(header)) ? Number(header) * 1000 : Date.parse(header) - Date.now();
+  if (Number.isFinite(ms) && ms > 0) err.retryAfterMs = ms;
+}
+
 function isRetryableStatus(status) {
   return status === 408 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
 }
 
 class AIClient {
   constructor(getConfigFn) {
+    this.cooldownUntil = 0;
     this.getConfig = typeof getConfigFn === 'function' ? getConfigFn : () => ({ provider: 'demo' });
   }
 
@@ -1016,7 +1025,7 @@ class AIClient {
   /**
    * Call configured LLM provider with thinking budget enforced by cognitive profile.
    * Applies natural short-dialogue guidance & exception handling while keeping existing JSON schema.
-   * Includes 1 automatic retry on transient network/5xx/429/empty-response errors.
+   * Includes exponential backoff on transient network/5xx/429/empty-response errors.
    */
   async generateJSON({ systemPrompt, userPrompt, cognitiveProfileId = 'NORMAL', overrideThinkingBudget = null, mockContext = null, signal = null }) {
     const config = this.getConfig() || { provider: 'demo' };
@@ -1074,15 +1083,18 @@ class AIClient {
       throw new Error(`Provider không hợp lệ: ${config.provider}`);
     };
 
-    try {
-      return await executeOnce();
-    } catch (err) {
-      if (err && err.name === 'AbortError') throw err;
-      if (err && err.isRetryable) {
-        await sleepWithAbort(900, signal);
-        return await executeOnce();
+    for (let attempt = 0; ; attempt++) {
+      while (this.cooldownUntil > Date.now()) {
+        await sleepWithAbort(this.cooldownUntil - Date.now(), signal);
       }
-      throw err;
+      try {
+        return await executeOnce();
+      } catch (err) {
+        if (err.name === 'AbortError' || !err.isRetryable || attempt >= 3) throw err;
+        const delay = Math.max(err.retryAfterMs || 0, 1000 * 2 ** attempt);
+        this.cooldownUntil = Math.max(this.cooldownUntil, Date.now() + delay);
+        await sleepWithAbort(delay + Math.random() * 500, signal);
+      }
     }
   }
 
@@ -1208,7 +1220,7 @@ class AIClient {
           return requestGemini(false);
         }
         const err = new Error(`Gemini API lỗi (${response.status}): ${errText.slice(0, 300)}`);
-        err.isRetryable = isRetryableStatus(response.status);
+        setRetryPolicy(err, response);
         throw err;
       }
 
@@ -1320,7 +1332,7 @@ class AIClient {
         }, signal);
       } else {
         const err = new Error(`API lỗi (${response.status}): ${errText.slice(0, 300)}`);
-        err.isRetryable = isRetryableStatus(response.status);
+        setRetryPolicy(err, response);
         throw err;
       }
     }
@@ -1328,7 +1340,7 @@ class AIClient {
     if (!response.ok) {
       const errText = await response.text();
       const err = new Error(`API lỗi (${response.status}): ${errText.slice(0, 300)}`);
-      err.isRetryable = isRetryableStatus(response.status);
+      setRetryPolicy(err, response);
       throw err;
     }
 

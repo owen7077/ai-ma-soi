@@ -21,6 +21,17 @@ const ALLOWED_MOODS = ['calm', 'angry', 'panic', 'thinking', 'whisper'];
 const ALLOWED_MENTAL_STATES = ['STABLE', 'BREAKDOWN', 'AWAKENED'];
 const DAY_EXPLORE_SLOTS = ['MORNING', 'NOON', 'AFTERNOON'];
 const ROOM_IDS = Object.keys(FACILITY_ROOMS);
+const DORM_WINGS = ['MEDBAY', 'CAFETERIA', 'STORAGE', 'ARCHIVE', 'GENERATOR'];
+
+function assignBedrooms(players) {
+  for (const player of players) {
+    if (player.alive) player.roomId = DORM_WINGS[((player.bedroomNumber || player.seat) - 1) % DORM_WINGS.length];
+  }
+}
+
+function chooseNightTarget(raw, candidates) {
+  return resolvePlayerByName(raw, candidates) || candidates[Math.floor(Math.random() * candidates.length)] || null;
+}
 
 function normalizeClaimedRole(raw) {
   if (!raw || typeof raw !== 'string') return '';
@@ -344,6 +355,7 @@ class GameEngine {
       this.bedroomNumbers[p.id] = nextBedroomNumber;
       usedBedroomNumbers.add(nextBedroomNumber++);
     }
+    if (this.phase === 'NIGHT') assignBedrooms(this.players);
     const rawMinds = (saved.playerMinds && typeof saved.playerMinds === 'object') ? saved.playerMinds : {};
     const rawAlibis = (saved.roomAlibis && typeof saved.roomAlibis === 'object') ? saved.roomAlibis : {};
     this.playerMinds = {};
@@ -396,6 +408,9 @@ class GameEngine {
     this.guardState = saved.guardState ? { ...saved.guardState } : { lastProtectedId: null };
     this.witchState = saved.witchState ? { ...saved.witchState } : { hasHeal: true, hasPoison: true };
     this.currentNight = saved.currentNight ? { ...saved.currentNight } : this._createEmptyNight(Math.max(1, this.dayNumber));
+    if (this.phase === 'NIGHT' && this.currentNight.wolfTargetId) {
+      this.currentNight.wolfVictimRoomId = this.getPlayerById(this.currentNight.wolfTargetId)?.roomId;
+    }
     this.lastSpeakerId = saved.lastSpeakerId || null;
     this.lastSpeakerByRoom = {};
     this.spokenCountToday = saved.spokenCountToday ? { ...saved.spokenCountToday } : {};
@@ -1763,9 +1778,13 @@ class GameEngine {
       throw new Error('Không còn người chơi nào còn sống.');
     }
 
-    const settled = await Promise.allSettled(
-      assignments.map(({ roomId, speaker }) => this.generateDayTurn(speaker.id, signal, roomId))
-    );
+    const settled = [];
+    for (let i = 0; i < assignments.length && !signal?.aborted; i += 2) {
+      const batch = assignments.slice(i, i + 2);
+      settled.push(...await Promise.allSettled(
+        batch.map(({ roomId, speaker }) => this.generateDayTurn(speaker.id, signal, roomId))
+      ));
+    }
 
     if (signal && signal.aborted) {
       const abortErr = new Error('Parallel room turns aborted');
@@ -1797,27 +1816,28 @@ class GameEngine {
   /**
    * Collect votes from all alive players during Day phase using parallel batches (concurrency = 3).
    */
-  async runDayVoteRound(onProgress = null, signal = null) {
+  async runDayVoteRound(onProgress = null, signal = null, finalists = null) {
     if (this.phase !== 'DAY') {
       throw new Error('Chỉ có thể mở bỏ phiếu vào ban Ngày.');
     }
 
     const alive = this.getAlivePlayers();
+    const candidates = finalists ? alive.filter(p => finalists.includes(p.id)) : alive;
     const votes = new Array(alive.length);
     const tally = {};
 
     const voteStartMsg = this._addPublicMessage({
       type: 'SYSTEM',
-      content: `🗳️ Quản trò đã mở phiên BỎ PHIẾU TREO CỔ Ngày ${this.dayNumber}! Đang thu phiếu song song từ ${alive.length} người còn sống...`
+      content: finalists ? `🗳️ Bỏ phiếu phụ giữa ${candidates.map(p => p.name).join(", ")}.` : `🗳️ Quản trò đã mở phiên BỎ PHIẾU TREO CỔ Ngày ${this.dayNumber}! Đang thu phiếu song song từ ${alive.length} người còn sống...`
     });
 
     const summaryText = this._buildLongTermSummaryText();
     const factLedgerBlock = this._buildFactLedgerBlock(10);
     const rosterText = this._buildRosterText();
-    const historyText = this._buildPublicHistoryText(28);
+    const historyText = this._buildPublicHistoryText(28, 'HALL');
 
     let completedCount = 0;
-    const CONCURRENCY = 3;
+    const CONCURRENCY = 2;
     let nextIdx = 0;
 
     const runWorker = async () => {
@@ -1829,7 +1849,7 @@ class GameEngine {
         }
         const idx = nextIdx++;
         const voter = alive[idx];
-        const otherAlive = alive.filter((p) => p.id !== voter.id);
+        const otherAlive = candidates.filter((p) => p.id !== voter.id);
         const systemPrompt = this._buildPlayerSystemPrompt(voter);
         const userPrompt = [
           `Hiện tại là: PHIÊN BỎ PHIẾU TREO CỔ — NGÀY ${this.dayNumber}. Ai nhận nhiều phiếu nhất sẽ bị xử tử chết thật.`,
@@ -1844,6 +1864,11 @@ class GameEngine {
           '',
           'LỊCH SỬ PHÒNG CHAT HÔM NAY:',
           historyText,
+          'ĐỐI THOẠI BẠN TRỰC TIẾP CHỨNG KIẾN Ở PHÒNG PHỤ:',
+          ...this.publicMessages.filter(m => m.dayNumber === this.dayNumber &&
+            m.roomId !== 'HALL' && ['PLAYER', 'AI', 'DUEL'].includes(m.type) && m.playerName && (this.roomAlibis[voter.id] || []).some(a =>
+              a.dayNumber === m.dayNumber && a.timeSlot === m.timeSlot && a.roomId === m.roomId
+            )).slice(-12).map(m => `[${m.roomId}] ${m.playerName}: ${m.content}`),
           '',
           `Hãy chọn 1 người để bỏ phiếu treo cổ từ danh sách: ${otherAlive.map((p) => p.name).join(', ')} (hoặc "Bỏ qua" nếu không muốn treo ai).`,
           'Trả về JSON:',
@@ -1866,7 +1891,7 @@ class GameEngine {
             type: 'DAY_VOTE',
             playerName: voter.name,
             role: voter.role,
-            alivePlayers: alive,
+            alivePlayers: candidates,
             dayNumber: this.dayNumber
           },
           signal
@@ -1969,7 +1994,7 @@ class GameEngine {
     this._addFact(`Ngày ${this.dayNumber} Bỏ phiếu: ${topSummary || 'Không có'}${skipCount ? `, Bỏ qua (${skipCount})` : ''} [${voteBreakdown}].`);
     this._addTimelineEvent({
       kind: 'VOTE',
-      title: `Bỏ phiếu Ngày ${this.dayNumber}`,
+      title: `Bỏ phiếu${finalists ? " phụ" : ""} Ngày ${this.dayNumber}`,
       detail: `${topSummary || 'Hòa / Bỏ qua'}${skipCount ? ` · Bỏ qua (${skipCount})` : ''}`,
       msgId: voteStartMsg.id,
       playerIds: ranked.slice(0, 2).map((r) => r.playerId)
@@ -1985,6 +2010,9 @@ class GameEngine {
       recommendedLynchId
     };
 
+    if (!finalists && tiedTop.length > 1 && topCount > skipCount) {
+      return this.runDayVoteRound(onProgress, signal, tiedTop.map(row => row.playerId));
+    }
     return this.lastVoteResult;
   }
 
@@ -2227,6 +2255,7 @@ class GameEngine {
     }
     this.phase = 'NIGHT';
     this.timeSlot = 'NIGHT';
+    assignBedrooms(this.players);
     this.currentNight = this._createEmptyNight(this.dayNumber);
     this.lastVoteResult = null;
     this.pendingGmReaction = null;
@@ -2252,9 +2281,10 @@ class GameEngine {
     }
 
     const alive = this.getAlivePlayers();
-    const player = roleId === 'WEREWOLF'
-      ? (this.getAlivePlayersByRole('WEREWOLF')[0] || this.getPlayerByRole('WEREWOLF'))
-      : this.getPlayerByRole(roleId);
+    if (roleId === 'WEREWOLF' && alive.some(p => p.role === 'WEREWOLF')) {
+      return this._runWolfNight(alive, gmCustomPrompt, signal);
+    }
+    const player = this.getPlayerByRole(roleId);
 
     if (!player || !player.alive) {
       const roleName = ROLES[roleId]?.name || roleId;
@@ -2274,7 +2304,6 @@ class GameEngine {
 
     if (roleId === 'GUARD') return this._runGuardNight(player, alive, gmCustomPrompt, signal);
     if (roleId === 'SEER') return this._runSeerNight(player, alive, gmCustomPrompt, signal);
-    if (roleId === 'WEREWOLF') return this._runWolfNight(player, alive, gmCustomPrompt, signal);
     if (roleId === 'WITCH') return this._runWitchNight(player, alive, gmCustomPrompt, signal);
     throw new Error(`Role ban đêm không hợp lệ: ${roleId}`);
   }
@@ -2336,8 +2365,7 @@ class GameEngine {
 
     this._recordUsage(res);
 
-    let target = resolvePlayerByName(res.data && (res.data.seerTarget || res.data.target), validTargets);
-    if (!target && validTargets.length > 0) target = validTargets[0];
+    const target = chooseNightTarget(res.data?.seerTarget || res.data?.target, validTargets);
 
     const seerResult = target && target.role === 'WEREWOLF' ? 'WEREWOLF' : 'NOT_WEREWOLF';
     const messageToGm = (res.data && res.data.messageToGm)
@@ -2451,8 +2479,7 @@ class GameEngine {
 
     this._recordUsage(res);
 
-    let target = resolvePlayerByName(res.data && res.data.target, allowedTargets);
-    if (!target && allowedTargets.length > 0) target = allowedTargets[0];
+    const target = chooseNightTarget(res.data?.target, allowedTargets);
 
     const messageToGm = (res.data && res.data.messageToGm)
       ? String(res.data.messageToGm).trim()
@@ -2477,10 +2504,55 @@ class GameEngine {
     return { skipped: false, dm, snapshot: this.getSnapshot() };
   }
 
-  async _runWolfNight(player, alive, gmCustomPrompt, signal) {
+  async _runWolfNight(alive, gmCustomPrompt, signal) {
+    const proposals = [];
+    for (const wolf of this.getAlivePlayersByRole('WEREWOLF')) {
+      const discussion = proposals.map(({ dm }) => `${dm.playerName}: ${dm.content}`).join('\n');
+      proposals.push(await this._wolfProposal(wolf, alive, gmCustomPrompt, signal, discussion));
+    }
+    const votes = new Map();
+    for (const proposal of proposals) {
+      const id = proposal.target?.id;
+      if (!votes.has(id)) votes.set(id, []);
+      votes.get(id).push(proposal);
+    }
+    const groups = [...votes.values()];
+    const most = Math.max(...groups.map(group => group.length));
+    const tied = groups.filter(group => group.length === most);
+    const winners = tied[Math.floor(Math.random() * tied.length)];
+    const { target, plantedClue, res } = winners[Math.floor(Math.random() * winners.length)];
+    const validTargets = alive.filter(p => p.role !== 'WEREWOLF');
+    this.wolfFramePlan = null;
+    this.currentNight.wolfDone = true;
+    this.currentNight.wolfTargetId = target ? target.id : null;
+    this.currentNight.wolfPlantedClue = plantedClue;
+    this.currentNight.wolfVictimRoomId = target ? target.roomId : null;
+
+    // Save Werewolf's private framing plan for tomorrow
+    const rawFrameTarget = (res.data && typeof res.data.frameTarget === 'string') ? res.data.frameTarget.trim() : '';
+    const rawFramePlan = (res.data && typeof res.data.framePlan === 'string') ? res.data.framePlan.trim() : '';
+    if (rawFrameTarget || rawFramePlan) {
+      const frameCandidates = validTargets.filter((p) => !target || p.id !== target.id);
+      const framedPlayer = resolvePlayerByName(rawFrameTarget, frameCandidates.length > 0 ? frameCandidates : validTargets);
+      this.wolfFramePlan = {
+        targetId: framedPlayer ? framedPlayer.id : null,
+        targetName: framedPlayer ? framedPlayer.name : rawFrameTarget,
+        plan: rawFramePlan.slice(0, 220),
+        nightNumber: this.dayNumber
+      };
+    }
+
+    const dm = this._addPrivateDm({
+      role: 'WEREWOLF', playerName: 'Bầy Sói', direction: 'AI_TO_GM',
+      actionData: { action: 'KILL', targetId: target?.id, targetName: target?.name, plantedClue },
+      content: `Chốt mục tiêu: ${target?.name || 'Không có'} (${most}/${proposals.length} phiếu).${tied.length > 1 ? ' Bốc thăm khi hòa.' : ''}`
+    });
+    return { skipped: false, dm, snapshot: this.getSnapshot() };
+  }
+
+  async _wolfProposal(player, alive, gmCustomPrompt, signal, discussion) {
     const aliveWolves = this.getAlivePlayersByRole('WEREWOLF');
-    const nonWolfAlive = alive.filter((p) => p.role !== 'WEREWOLF');
-    const validTargets = nonWolfAlive.length > 0 ? nonWolfAlive : alive.filter((p) => p.id !== player.id);
+    const validTargets = alive.filter(p => p.role !== 'WEREWOLF');
     const partnerNames = aliveWolves.filter((w) => w.id !== player.id).map((w) => w.name);
 
     const gmMessage = (gmCustomPrompt && gmCustomPrompt.trim()) || (
@@ -2509,6 +2581,7 @@ class GameEngine {
       this._buildPublicHistoryText(18, 'HALL'),
       '',
       `TIN NHẮN QUẢN TRÒ: "${gmMessage}"`,
+      `Phòng riêng bầy Sói. Hãy cân nhắc hoặc phản biện đề xuất trước đó: ${discussion || 'Bạn phát biểu đầu tiên.'}`,
       `Danh sách nạn nhân có thể sát hại: ${validTargets.map((p) => p.name).join(', ')}`,
       'Trả về JSON:',
       '{',
@@ -2533,7 +2606,7 @@ class GameEngine {
       mockContext: {
         type: 'NIGHT_WEREWOLF',
         playerName: player.name,
-        alivePlayers: alive,
+        alivePlayers: validTargets,
         dayNumber: this.dayNumber
       },
       signal
@@ -2541,8 +2614,7 @@ class GameEngine {
 
     this._recordUsage(res);
 
-    let target = resolvePlayerByName(res.data && res.data.target, validTargets);
-    if (!target && validTargets.length > 0) target = validTargets[0];
+    const target = chooseNightTarget(res.data?.target, validTargets);
 
     const messageToGm = (res.data && res.data.messageToGm)
       ? String(res.data.messageToGm).trim()
@@ -2552,25 +2624,6 @@ class GameEngine {
       ? res.data.plantedClue.trim().slice(0, 220)
       : '';
 
-    this.currentNight.wolfDone = true;
-    this.currentNight.wolfTargetId = target ? target.id : null;
-    this.currentNight.wolfPlantedClue = plantedClue;
-    this.currentNight.wolfVictimRoomId = target ? target.roomId : null;
-
-    // Save Werewolf's private framing plan for tomorrow
-    const rawFrameTarget = (res.data && typeof res.data.frameTarget === 'string') ? res.data.frameTarget.trim() : '';
-    const rawFramePlan = (res.data && typeof res.data.framePlan === 'string') ? res.data.framePlan.trim() : '';
-    if (rawFrameTarget || rawFramePlan) {
-      const frameCandidates = validTargets.filter((p) => !target || p.id !== target.id);
-      const framedPlayer = resolvePlayerByName(rawFrameTarget, frameCandidates.length > 0 ? frameCandidates : validTargets);
-      this.wolfFramePlan = {
-        targetId: framedPlayer ? framedPlayer.id : null,
-        targetName: framedPlayer ? framedPlayer.name : rawFrameTarget,
-        plan: rawFramePlan.slice(0, 220),
-        nightNumber: this.dayNumber
-      };
-    }
-
     const dm = this._addPrivateDm({
       role: 'WEREWOLF',
       playerId: player.id,
@@ -2578,24 +2631,26 @@ class GameEngine {
       cognitiveProfile: player.cognitiveProfile,
       modelUsed: res.modelUsed || '',
       direction: 'AI_TO_GM',
-      content: messageToGm,
+      content: `[Đề xuất: ${target?.name || "Bỏ qua"}] ${messageToGm}`,
       thought: (res.thought || '').trim(),
       thoughtDetail: res.thoughtDetail || null,
       actionData: {
-        action: 'KILL',
+        action: 'PROPOSE_KILL',
         targetId: target?.id || null,
         targetName: target?.name || null,
         plantedClue
       }
     });
 
-    return { skipped: false, dm, snapshot: this.getSnapshot() };
+    return { target, plantedClue, res, dm };
   }
 
   async _runWitchNight(player, alive, gmCustomPrompt, signal) {
     const bittenPlayer = this.currentNight.wolfTargetId ? this.getPlayerById(this.currentNight.wolfTargetId) : null;
     const poisonCandidates = alive.filter((p) => p.id !== player.id);
 
+    const canHeal = this.witchState.hasHeal && bittenPlayer &&
+      (bittenPlayer.id !== player.id || this.aiClient.getConfig?.()?.allowWitchSelfHeal !== false);
     const potionStatus = `Bình Cứu: ${this.witchState.hasHeal ? 'CÒN' : 'HẾT'} | Bình Độc: ${this.witchState.hasPoison ? 'CÒN' : 'HẾT'}`;
     const bittenInfo = bittenPlayer
       ? `Đêm nay người bị Ma Sói tấn công là: ${bittenPlayer.name}.`
@@ -2624,6 +2679,8 @@ class GameEngine {
       this._buildPublicHistoryText(18),
       '',
       `TIN NHẮN QUẢN TRÒ: "${gmMessage}"`,
+      'Chỉ được dùng một bình mỗi đêm.',
+      canHeal ? 'Có thể cứu nạn nhân.' : 'Đêm nay bạn không thể dùng bình cứu.',
       `Trạng thái thuốc của bạn: ${potionStatus}.`,
       `Nếu dùng bình Độc, bạn có thể chọn 1 trong: ${poisonCandidates.map((p) => p.name).join(', ')}`,
       'Trả về JSON:',
@@ -2658,23 +2715,19 @@ class GameEngine {
 
     this._recordUsage(res);
 
-    const useHeal = Boolean(this.witchState.hasHeal && bittenPlayer && res.data && res.data.useHeal);
-    let usePoison = Boolean(this.witchState.hasPoison && res.data && res.data.usePoison);
-    let poisonTarget = usePoison ? resolvePlayerByName(res.data && res.data.poisonTarget, poisonCandidates) : null;
-    if (!poisonTarget) usePoison = false;
-
+    const useHeal = Boolean(canHeal && res.data?.useHeal === true);
+    const poisonTarget = !useHeal && this.witchState.hasPoison && res.data?.usePoison === true
+      ? resolvePlayerByName(res.data.poisonTarget, poisonCandidates) : null;
+    const usePoison = Boolean(poisonTarget);
     let fallbackMsg = 'Quản trò, đêm nay tôi không dùng bình thuốc nào.';
-    if (useHeal && usePoison && poisonTarget) {
-      fallbackMsg = `Quản trò, tôi dùng bình Cứu cho ${bittenPlayer.name} và dùng bình Độc lên ${poisonTarget.name}.`;
-    } else if (useHeal) {
+    if (useHeal) {
       fallbackMsg = `Quản trò, tôi dùng bình Cứu để cứu ${bittenPlayer.name} đêm nay.`;
     } else if (usePoison && poisonTarget) {
       fallbackMsg = `Quản trò, tôi dùng bình Độc lên ${poisonTarget.name} đêm nay.`;
     }
 
-    const messageToGm = (res.data && res.data.messageToGm)
-      ? String(res.data.messageToGm).trim()
-      : fallbackMsg;
+    const messageToGm = res.data?.messageToGm && Boolean(res.data.useHeal) === useHeal &&
+      Boolean(res.data.usePoison) === usePoison ? String(res.data.messageToGm).trim() : fallbackMsg;
 
     this.currentNight.witchDone = true;
     this.currentNight.witchHealUsed = useHeal;
@@ -2792,22 +2845,13 @@ class GameEngine {
     // #2 Crime Scene & Planted Clues when at least 1 player died to Werewolf
     const wolfVictim = appliedDeaths.find((p) => p.deathReason === 'Bị Ma Sói sát hại') || null;
     if (wolfVictim) {
-      const nonHallRooms = ROOM_IDS.filter((rid) => rid !== 'HALL');
-      const victimAlibis = (this.roomAlibis && Array.isArray(this.roomAlibis[wolfVictim.id]))
-        ? this.roomAlibis[wolfVictim.id]
-        : [];
-      const lastExploreAlibi = [...victimAlibis].reverse().find((a) => a.roomId && a.roomId !== 'HALL');
-      const crimeRoomId = (lastExploreAlibi && FACILITY_ROOMS[lastExploreAlibi.roomId])
-        ? lastExploreAlibi.roomId
-        : (wolfVictim.roomId && wolfVictim.roomId !== 'HALL' && FACILITY_ROOMS[wolfVictim.roomId])
-          ? wolfVictim.roomId
-          : nonHallRooms[Math.floor(Math.random() * nonHallRooms.length)];
+      const crimeRoomId = this.currentNight.wolfVictimRoomId || wolfVictim.roomId;
       const crimeRoom = FACILITY_ROOMS[crimeRoomId] || FACILITY_ROOMS.HALL;
       const neighborId = (crimeRoom.neighbors && crimeRoom.neighbors.length > 0)
         ? crimeRoom.neighbors[Math.floor(Math.random() * crimeRoom.neighbors.length)]
         : 'HALL';
       const neighborRoom = FACILITY_ROOMS[neighborId] || FACILITY_ROOMS.HALL;
-      const realClue = `Thi thể ${wolfVictim.name} được phát hiện tại ${crimeRoom.name} vào rạng sáng; có dấu vết vật lộn nhẹ và dấu chân hướng về phía ${neighborRoom.name}.`;
+      const realClue = `Thi thể ${wolfVictim.name} được phát hiện trong phòng ngủ riêng tại ${crimeRoom.name} vào rạng sáng; có vết cạy ổ khóa và dấu chân hướng về phía ${neighborRoom.name}.`;
       const plantedClue = (this.currentNight.wolfPlantedClue || '').trim()
         || `Một mẩu vải tối màu và vết xước lạ bị cố tình để lại ngay gần cửa ${crimeRoom.name}.`;
 
@@ -2878,7 +2922,7 @@ class GameEngine {
       if (!firstElimMsgId) firstElimMsgId = eMsg.id;
 
       // HUNTER night death revenge shot trigger!
-      if (deadPlayer.role === 'HUNTER' && this.getAlivePlayers().length > 0) {
+      if (deadPlayer.role === 'HUNTER' && deadPlayer.id !== this.currentNight.witchPoisonTargetId && this.getAlivePlayers().length > 0) {
         this.pendingHunterShot = {
           hunterId: deadPlayer.id,
           hunterName: deadPlayer.name,

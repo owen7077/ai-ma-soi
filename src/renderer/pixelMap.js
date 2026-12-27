@@ -1747,7 +1747,7 @@
   function getEffectivePlayerRoom(state, p) {
     if (!state) return 'HALL';
     if (state.phase === 'PRE_GAME') return 'HALL';
-    if (state.phase === 'NIGHT') return getNightDormRoom(p);
+    if (state.phase === 'NIGHT') return NIGHT_DORM_ROOMS.includes(p.roomId) ? p.roomId : getNightDormRoom(p);
     if (state.phase === 'DAY' && state.timeSlot === 'EVENING') return 'HALL';
     return ROOMS[p.roomId] ? p.roomId : 'HALL';
   }
@@ -2076,7 +2076,7 @@
   // =========================================================================
   function drawScreenRoomHeaders(screenCtx, countsByRoom, crimeRoomId, nowMs, phase) {
     const fontPx = Math.round(clamp(9.5 * Math.pow(camera.zoom, 0.25) * clamp(viewport.baseScale * 0.65, 0.95, 1.3), 10, 13));
-    const plaqueH = fontPx + 7;
+    const plaqueH = fontPx + 9;
 
     for (const r of ROOM_LIST) {
       const isActive = currentOpts.activeRoomId === r.id;
@@ -2096,7 +2096,9 @@
 
       // 1. Room Header Plaque
       screenCtx.font = `700 ${fontPx}px "Segoe UI", Tahoma, sans-serif`;
-      const headerText = `${isNightDorm ? '🌙 ' : ''}${r.shortLabel} (${count})`;
+      const speaking = [...currentOpts.typingSet].some(id => actors.get(id)?.roomId === r.id);
+      const marker = isCrime ? '◆ ' : speaking ? '••• ' : isNightDorm ? '☾ ' : '';
+      const headerText = `${marker}${r.shortLabel} · ${count}`;
       const textW = Math.ceil(screenCtx.measureText(headerText).width);
       const plaqueW = textW + 14;
       const hx = Math.round(topLeft.x);
@@ -2111,7 +2113,7 @@
         isEmptyNightHall ? 'rgba(6, 9, 17, 0.72)' : 'rgba(8, 12, 21, 0.90)',
         isActive ? 'rgba(56, 189, 248, 0.78)' : isCrime ? 'rgba(239, 68, 68, 0.78)' : isEmptyNightHall ? 'rgba(100, 116, 139, 0.24)' : 'rgba(148, 163, 184, 0.34)'
       );
-      fillPx(screenCtx, hx + 1, hy + 1, 3, plaqueH - 2, isCrime ? '#ef4444' : isActive ? '#38bdf8' : isEmptyNightHall ? '#475569' : r.accent);
+      fillPx(screenCtx, hx + 1, hy + 1, 3, plaqueH - 2, isCrime ? '#ef4444' : speaking ? '#fbbf24' : isActive ? '#38bdf8' : isEmptyNightHall ? '#475569' : r.accent);
 
       screenCtx.fillStyle = isActive ? '#e0f2fe' : isCrime ? '#fecaca' : isEmptyNightHall ? '#94a3b8' : '#f1f5f9';
       screenCtx.textAlign = 'left';
@@ -2520,11 +2522,24 @@
   }
 
   // =========================================================================
-  // MAIN 60FPS RENDER FRAME
+  // Render less frequently when the camera and actors are still.
   // =========================================================================
+  function syncVisibility() {
+    if (rafId) window.cancelAnimationFrame(rafId);
+    rafId = null;
+    lastFrameMs = 0;
+    if (!document.hidden && canvas) rafId = window.requestAnimationFrame(renderFrame);
+  }
+
   function renderFrame(nowMs) {
     if (!canvas || !ctx) return;
     const clock = typeof nowMs === 'number' ? nowMs : nowClock();
+    const moving = Math.abs(camera.x - camera.targetX) + Math.abs(camera.y - camera.targetY) > 0.1 ||
+      Math.abs(camera.zoom - camera.targetZoom) > 0.002 || [...actors.values()].some(actor => actor.isMoving);
+    if (lastFrameMs && clock - lastFrameMs < (moving ? 32 : 80)) {
+      rafId = window.requestAnimationFrame(renderFrame);
+      return;
+    }
     const dt = lastFrameMs > 0 ? Math.min(0.08, Math.max(0.001, (clock - lastFrameMs) / 1000)) : 0.016;
     lastFrameMs = clock;
 
@@ -3158,7 +3173,8 @@
 
     lastFrameMs = 0;
     if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-      rafId = window.requestAnimationFrame(renderFrame);
+      document.addEventListener('visibilitychange', syncVisibility);
+      syncVisibility();
     } else {
       renderFrame(nowClock());
     }
@@ -3209,6 +3225,7 @@
   }
 
   function destroy() {
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', syncVisibility);
     if (rafId && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
       window.cancelAnimationFrame(rafId);
     }
