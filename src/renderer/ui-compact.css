@@ -1,0 +1,202 @@
+/* Compact dialogue overlay and consolidated topbar options */
+.map-hud-bottom > .compact-dialogue,
+.compact-dialogue {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(640px, calc(100% - 8px));
+  padding: 9px 12px 8px;
+  color: var(--text-main, #f8fafc);
+  background: var(--px-bg-hud, rgba(10, 14, 24, 0.94));
+  border: 2px solid var(--px-border-outer, #0b1220);
+  border-bottom: 3px solid var(--accent, #38bdf8);
+  border-radius: 6px;
+  box-shadow:
+    var(--px-shadow-float, 0 12px 32px rgba(0, 0, 0, 0.5)),
+    0 0 0 1px var(--px-border-frame, rgba(148, 163, 184, 0.35)),
+    inset 0 1px 0 var(--px-bevel-hi, rgba(255, 255, 255, 0.08));
+  backdrop-filter: blur(10px);
+}
+
+.compact-dialogue.hidden {
+  display: none !important;
+}
+
+.compact-dialogue-portrait {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.compact-dialogue-portrait svg {
+  width: 52px;
+  height: 52px;
+  display: block;
+}
+
+.compact-dialogue-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.compact-dialogue-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.compact-dialogue-heading strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--accent, #7dd3fc);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compact-dialogue-page {
+  color: var(--text-muted, #94a3b8);
+  font-size: 11px;
+  font-family: var(--px-font-mono, monospace);
+  flex-shrink: 0;
+}
+
+.compact-dialogue-close {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.compact-dialogue-close:hover {
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.compact-dialogue-close:focus-visible,
+.compact-dialogue-text:focus-visible,
+.appearance-toggle:focus-within {
+  outline: 2px solid var(--accent, #38bdf8);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* 2-3 compact lines visible; extra text paginates on click without clipping */
+.compact-dialogue-text {
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.48;
+  min-height: 2.96em;
+  max-height: 4.5em;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.compact-dialogue-text::selection {
+  background: #0ea5e9;
+}
+
+.compact-dialogue-hint {
+  margin-top: 3px;
+  color: var(--text-muted, #94a3b8);
+  font-size: 10.5px;
+  line-height: 1.2;
+  text-align: right;
+  user-select: none;
+}
+
+body[data-layout="map-first"].focus-mode .map-hud-bottom:has(.compact-dialogue:not(.hidden)) {
+  opacity: 1;
+}
+
+/* Prevent appearance popover clipping when topbar-right scrolls horizontally on <=1024px */
+.appearance-wrap .appearance-popover {
+  position: fixed;
+  top: calc(var(--hud-topbar-h, 48px) + 6px);
+  right: 12px;
+  max-height: calc(100vh - var(--hud-topbar-h, 48px) - 18px);
+  overflow-y: auto;
+  z-index: 260;
+}
+
+.appearance-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 4px;
+  color: var(--text-main, #e2e8f0);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.appearance-toggle input {
+  accent-color: var(--accent, #38bdf8);
+}
+
+.pop-util-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pop-util-grid .btn {
+  width: 100%;
+  justify-content: center;
+  padding: 6px 8px;
+  font-size: 11.5px;
+}
+
+.pop-util-grid .btn.hidden {
+  display: none !important;
+}
+
+.pop-shortcuts {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text-muted, #94a3b8);
+}
+
+@media (max-width: 600px) {
+  .map-hud-bottom > .compact-dialogue,
+  .compact-dialogue {
+    width: calc(100% - 4px);
+    padding: 8px 9px 7px;
+    gap: 8px;
+  }
+
+  .compact-dialogue-portrait,
+  .compact-dialogue-portrait svg {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+}

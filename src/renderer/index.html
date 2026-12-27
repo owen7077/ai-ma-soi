@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>AI Ma Sói v5.1 — Pixel World</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="ui-compact.css" />
+</head>
+<body class="theme-day" data-theme="noir" data-font="md" data-layout="map-first">
+  <!-- TOP BAR (COMPACT PIXEL HUD) -->
+  <header class="topbar topbar-hud">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-logo">🐺</span>
+        <div>
+          <div class="brand-title">AI Ma Sói <span class="version-tag">v5.1</span></div>
+          <div class="brand-sub">Pixel World · 2.5D Facility · Quản Trò</div>
+        </div>
+      </div>
+      <div id="phaseBadge" class="phase-badge phase-lobby">🏠 LOBBY</div>
+      <div id="tokenPill" class="token-pill hidden" title="Tổng token tiêu thụ trong ván đấu">
+        <span>🪙</span>
+        <span id="tokenPillText">0 tok</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" id="providerPill" class="pill-btn" title="Mở Cài đặt AI">
+        <span class="dot"></span>
+        <span id="providerPillText">Chưa cấu hình</span>
+      </button>
+      <button type="button" id="btnTrustGraph" class="btn btn-ghost btn-sm hidden" title="Mở Sơ đồ Tin tưởng / Nghi ngờ (Phím tắt: T)">🕸️ Sơ đồ</button>
+      <button type="button" id="btnCaseTimeline" class="btn btn-ghost btn-sm hidden" title="Mở Bảng chứng cứ &amp; Dòng thời gian vụ án">📌 Vụ án</button>
+      <div class="appearance-wrap">
+        <button type="button" id="btnAppearance" class="btn btn-ghost btn-sm" title="Giao diện, Hiển thị, Lưu/Tải &amp; Phím tắt" aria-label="Mở tùy chọn giao diện và lưu trữ" aria-controls="appearancePopover" aria-haspopup="true" aria-expanded="false">🎨 Tùy chọn</button>
+        <div id="appearancePopover" class="appearance-popover hidden" role="dialog" aria-label="Tùy chọn giao diện và lưu trữ">
+          <div class="pop-section-label">Chủ đề màu (Theme)</div>
+          <div class="pop-btn-row">
+            <button type="button" class="pop-opt-btn" data-set-theme="noir">🌑 Noir</button>
+            <button type="button" class="pop-opt-btn" data-set-theme="crimson">🩸 Crimson</button>
+            <button type="button" class="pop-opt-btn" data-set-theme="slate">🌫️ Slate</button>
+          </div>
+          <div class="pop-section-label">Cỡ chữ chat</div>
+          <div class="pop-btn-row">
+            <button type="button" class="pop-opt-btn" data-set-font="sm">Nhỏ</button>
+            <button type="button" class="pop-opt-btn" data-set-font="md">Vừa</button>
+            <button type="button" class="pop-opt-btn" data-set-font="lg">Lớn</button>
+          </div>
+          <div class="pop-divider"></div>
+          <label class="appearance-toggle" title="Hiển thị vai trò thật của AI cho Quản trò"><input type="checkbox" id="toggleRevealRoles" checked /> 👁️ Hiện vai trò</label>
+          <label class="appearance-toggle" title="Bật để mở toàn bộ nội tâm trong chat"><input type="checkbox" id="toggleInnerThoughts" /> 🧠 Mở hết nội tâm</label>
+          <div class="pop-divider"></div>
+          <button type="button" id="btnToggleFocusMode" class="pop-focus-btn">⤢ Tập trung khung chat</button>
+          <button type="button" id="btnToggleCctvMode" class="pop-focus-btn">📹 Chế độ CCTV</button>
+          <div class="pop-divider"></div>
+          <div class="pop-section-label">Dữ liệu &amp; Hồ sơ</div>
+          <div class="pop-util-grid">
+            <button type="button" id="btnHallOfFame" class="btn btn-ghost btn-sm" title="Mở Bảng vàng &amp; Thống kê nhiều mùa">🏆 Thống kê</button>
+            <button type="button" id="btnLoadGame" class="btn btn-ghost btn-sm" title="Tải lại ván đã lưu (.json)">📂 Tải ván</button>
+            <button type="button" id="btnSaveGame" class="btn btn-ghost btn-sm hidden" title="Lưu ván hiện tại (.json)">💾 Lưu ván</button>
+            <button type="button" id="btnExportMd" class="btn btn-ghost btn-sm hidden" title="Xuất biên bản ván đấu (.md)">📝 Xuất .md</button>
+          </div>
+          <div class="pop-divider"></div>
+          <div class="pop-shortcuts" aria-label="Phím tắt Quản trò">
+            ⌨️ <strong>Space</strong> Tạm dừng · <strong>N</strong> Lượt tiếp · <strong>G</strong> Nhắn · <strong>T</strong> Sơ đồ · <strong>Esc</strong> Đóng
+          </div>
+        </div>
+      </div>
+      <button type="button" id="btnSettings" class="btn btn-ghost btn-sm">⚙️ Cài đặt</button>
+      <button type="button" id="btnBackToLobby" class="btn btn-ghost btn-sm hidden">🔄 Ván mới</button>
+    </div>
+  </header>
+
+  <!-- CINEMATIC PHASE TRANSITION OVERLAY -->
+  <div id="phaseOverlay" class="phase-overlay" aria-hidden="true">
+    <div class="phase-overlay-card">
+      <div id="phaseOverlayTitle" class="phase-overlay-title"></div>
+      <div id="phaseOverlaySub" class="phase-overlay-sub"></div>
+    </div>
+  </div>
+
+  <!-- #6 SPOTLIGHT STAGE OVERLAY (Crime Scene / Hunter Shot / Defense) -->
+  <div id="spotlightOverlay" class="spotlight-overlay hidden" role="dialog" aria-hidden="true" title="Bấm để đóng">
+    <div class="spotlight-beam"></div>
+    <div class="spotlight-card">
+      <div id="spotlightBadge" class="badge"></div>
+      <div id="spotlightAvatar" class="spotlight-portrait"></div>
+      <div id="spotlightTitle" class="spotlight-title"></div>
+      <div id="spotlightSub" class="spotlight-body"></div>
+      <div class="muted small" style="opacity:0.7;">Bấm bất kỳ đâu để đóng</div>
+    </div>
+  </div>
+
+  <!-- CCTV SURVEILLANCE HUD & SCANLINES -->
+  <div id="cctvHud" class="cctv-hud hidden" aria-hidden="true">
+    <span class="cctv-rec-dot"></span> REC · CAM-01 · <span id="cctvRecTime">00:00</span>
+  </div>
+  <div id="cctvScanlines" class="cctv-scanlines" aria-hidden="true"></div>
+
+  <!-- ERROR TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- VIEW 1: LOBBY / QUICK SETUP -->
+  <main id="lobbyView" class="lobby-view">
+    <div class="lobby-card">
+      <div class="lobby-header">
+        <div>
+          <h1>Thiết lập Death Game Ma Sói (<span id="lobbyCountTitle">10</span> AI — Facility Edition)</h1>
+          <p class="muted">
+            Hỗ trợ <strong>10–13 người chơi</strong> với <strong>7 vai trò</strong>, <strong>6 phòng tách biệt</strong> &amp; 4 thiên tài đặc biệt (L, Senku, Phương Nguyên, Trác Phàm).
+            Chọn tư duy đặc biệt để tự động điền nhân vật gốc!
+          </p>
+        </div>
+        <div class="lobby-actions">
+          <button id="btnLoadSurvivors" class="btn btn-secondary hidden" title="Giữ lại những người sống sót từ mùa trước">🏅 Nhập Cựu binh mùa trước</button>
+          <select id="lobbyPlayerCount" class="lobby-count-select" title="Chọn số lượng người chơi (10–13 AI)">
+            <option value="10" selected>👥 10 người</option>
+            <option value="11">👥 11 người</option>
+            <option value="12">👥 12 người</option>
+            <option value="13">👥 13 người</option>
+          </select>
+          <button id="btnRandomizeLobby" class="btn btn-secondary">🎲 Random dàn nhân vật</button>
+          <button id="btnStartGame" class="btn btn-primary btn-lg">🔒 Bắt đầu Mở màn</button>
+        </div>
+      </div>
+
+      <div id="autoSaveBanner" class="autosave-banner hidden">
+        <div class="autosave-banner-left">
+          <span>💾</span>
+          <span id="autoSaveInfo">Phát hiện ván đấu đang dang dở...</span>
+        </div>
+        <div class="autosave-banner-actions">
+          <button id="btnResumeAutoSave" type="button" class="btn btn-primary btn-sm">♻️ Tiếp tục ngay</button>
+          <button id="btnDismissAutoSave" type="button" class="icon-btn" title="Bỏ qua bản tự lưu">✕</button>
+        </div>
+      </div>
+
+      <div id="lobbySummaryBar" class="lobby-summary-bar"></div>
+
+      <div class="lobby-table-wrap">
+        <table class="lobby-table">
+          <thead>
+            <tr>
+              <th style="width: 52px;">Ghế</th>
+              <th style="width: 190px;">Tên &amp; Nghề nghiệp</th>
+              <th style="width: 155px;">Vai trò bí mật</th>
+              <th style="width: 210px;">Hạn mức tư duy</th>
+              <th>Quá khứ, Tính cách &amp; Bí mật đời tư (có thể sửa trực tiếp)</th>
+            </tr>
+          </thead>
+          <tbody id="lobbyPlayersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: MAIN GAME ROOM (v5 PIXEL-MAP-FIRST WORLD STAGE + DRAWERS) -->
+  <main id="gameView" class="game-view map-first-layout hidden">
+    <!-- PURE-CSS + JS-COMPATIBLE DRAWER STATE TOGGLES -->
+    <input type="checkbox" id="drawerPlayersToggle" class="drawer-toggle-input" aria-hidden="true" />
+    <input type="checkbox" id="drawerChatToggle" class="drawer-toggle-input" aria-hidden="true" />
+    <input type="checkbox" id="drawerGmToggle" class="drawer-toggle-input" aria-hidden="true" />
+
+    <!-- PRIMARY FULL-VIEWPORT PIXEL WORLD STAGE -->
+    <section id="worldStage" class="world-stage" aria-label="Sân khấu bản đồ cơ sở 2.5D">
+      <!-- FLOATING TOP PIXEL HUD -->
+      <div id="mapHudTop" class="map-hud map-hud-top">
+        <div class="map-hud-bar">
+          <div class="map-hud-title-group">
+            <h2 id="chatRoomTitle">🔒 Phòng Kín — Mở màn</h2>
+            <div id="chatRoomSubtitle" class="muted small">
+              Chưa công bố luật chơi. Quản trò có thể xen ngang bất cứ lúc nào — AI sẽ phản ứng ngay lập tức.
+            </div>
+          </div>
+          <div id="nightBannerPill" class="night-banner-pill hidden">🌙 Ban Đêm · Không gian DM</div>
+        </div>
+
+        <!-- MULTI-ROOM CAMERA TABS (visible during MORNING / NOON / AFTERNOON) -->
+        <div id="roomTabsBar" class="room-tabs-bar hidden"></div>
+
+        <!-- EVENING HALL ASSEMBLY BANNER (visible during EVENING) -->
+        <div id="eveningHallBanner" class="evening-hall-banner hidden">
+          🌇 TỐI — TẤT CẢ TỤ TẬP TẠI PHÒNG SẢNH
+        </div>
+
+        <!-- PENDING HUNTER SHOT BANNER (always visible on HUD when active) -->
+        <div id="hunterShotBanner" class="hunter-shot-banner hidden">
+          <div id="hunterShotInfo" class="hunter-shot-info">🔫 Thợ săn sắp kéo theo 1 mục tiêu!</div>
+          <button id="btnRunHunterShot" class="btn btn-danger" style="width:100%;">🔫 Kích hoạt phát súng Thợ săn</button>
+        </div>
+      </div>
+
+      <!-- PRIMARY INTERACTIVE 2.5D PIXEL FACILITY MAP VIEWPORT -->
+      <div id="mapStageViewport" class="map-stage-viewport">
+        <div id="facilityMapView" class="facility-map-wrap map-primary-stage">
+          <canvas id="pixelMapCanvas" width="480" height="310"></canvas>
+          <div id="mapCameraControls" class="map-camera-controls" role="toolbar" aria-label="Điều khiển camera bản đồ">
+            <button type="button" id="btnMapZoomIn" class="map-cam-btn" data-map-action="zoom-in" title="Phóng to bản đồ (+)">➕</button>
+            <button type="button" id="btnMapZoomOut" class="map-cam-btn" data-map-action="zoom-out" title="Thu nhỏ bản đồ (-)">➖</button>
+            <button type="button" id="btnMapResetCam" class="map-cam-btn" data-map-action="reset" title="Đặt lại góc nhìn toàn cảnh">🎯 Toàn cảnh</button>
+            <button type="button" id="btnMapFollow" class="map-cam-btn" data-map-action="follow" aria-pressed="false" title="Tự động theo dõi người đang nói">🎥 Theo dõi</button>
+          </div>
+          <div class="rt-table-hint">Kéo để lia · Cuộn để thu phóng · Bấm phòng để chuyển Camera · Bấm nhân vật để mở Hồ sơ Mật</div>
+        </div>
+
+        <!-- INTERACTIVE ROUND TABLE VIEW (OPTIONAL STAGE OVERLAY) -->
+        <div id="roundTableView" class="round-table-wrap hidden"></div>
+      </div>
+
+      <!-- FLOATING BOTTOM PIXEL HUD & DRAWER DOCK -->
+      <div id="mapHudBottom" class="map-hud map-hud-bottom">
+        <section id="compactDialogue" class="compact-dialogue hidden" role="region" aria-live="polite" aria-label="Lời thoại mới nhất">
+          <div id="dialoguePortrait" class="compact-dialogue-portrait" title="Bấm để xem tiếp / đóng"></div>
+          <div class="compact-dialogue-main">
+            <div class="compact-dialogue-heading">
+              <strong id="dialogueName"></strong>
+              <span id="dialoguePage" class="compact-dialogue-page"></span>
+              <button type="button" id="btnCloseDialogue" class="compact-dialogue-close" aria-label="Đóng lời thoại" title="Đóng (Esc)">✕</button>
+            </div>
+            <div id="dialogueText" class="compact-dialogue-text" role="button" tabindex="0" aria-label="Xem trang lời thoại tiếp theo" title="Bấm để xem tiếp / đóng"></div>
+            <div class="compact-dialogue-hint">Bấm để xem tiếp / đóng</div>
+          </div>
+        </section>
+
+        <div id="typingBar" class="typing-bar hidden">
+          <span class="typing-dots"><span></span><span></span><span></span></span>
+          <span id="typingText">AI đang suy nghĩ...</span>
+        </div>
+
+        <div class="map-hud-dock-row">
+          <!-- MINI LIVE STAGE (clickable avatars) -->
+          <div id="miniStage" class="mini-stage hidden"></div>
+
+          <!-- DRAWER TRIGGERS DOCK -->
+          <div id="drawerDock" class="drawer-dock" role="toolbar" aria-label="Ngăn kéo giao diện">
+            <label for="drawerPlayersToggle" id="btnDrawerPlayers" class="hud-drawer-btn" data-drawer-trigger="players" title="Mở / Thu gọn danh sách Người chơi">
+              <span>👥 Người chơi</span>
+              <span class="hud-count-pill">(<span id="aliveCount">10</span>/<span id="totalPlayersCount">10</span>)</span>
+            </label>
+            <label for="drawerChatToggle" id="btnDrawerChat" class="hud-drawer-btn" data-drawer-trigger="chat" title="Mở / Thu gọn ngăn Hội thoại &amp; DM Ban Đêm">
+              <span>💬 Hội thoại</span>
+            </label>
+            <label for="drawerGmToggle" id="btnDrawerGm" class="hud-drawer-btn" data-drawer-trigger="gm" title="Mở / Thu gọn ngăn Điều khiển Quản trò">
+              <span>🎛️ Quản trò</span>
+            </label>
+          </div>
+
+          <!-- STAGE VIEW MODE SWITCH (MAP FIRST) -->
+          <div id="chatViewToggle" class="view-mode-switch">
+            <button type="button" class="view-mode-btn active" data-chat-view="MAP">🗺️ Bản đồ</button>
+            <button type="button" class="view-mode-btn" data-chat-view="CHAT">💬 Chat</button>
+            <button type="button" class="view-mode-btn" data-chat-view="TABLE">⭕ Bàn tròn</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DRAWER 1 (LEFT): 10-13 PLAYERS -->
+    <aside id="playersDrawer" class="panel panel-left world-drawer drawer-left" data-drawer="players" aria-label="Danh sách người chơi">
+      <div class="panel-header drawer-header">
+        <h2>👥 Người chơi</h2>
+        <label for="drawerPlayersToggle" class="icon-btn drawer-close-btn" title="Thu gọn danh sách Người chơi" aria-label="Thu gọn danh sách Người chơi">✕</label>
+      </div>
+      <div id="playersList" class="players-list"></div>
+    </aside>
+
+    <!-- DRAWER 2 (RIGHT): PUBLIC CHAT (DAY/PRE_GAME) OR FULL NIGHT DM THEATER (NIGHT) -->
+    <section id="chatDrawer" class="panel panel-center world-drawer drawer-right" data-drawer="chat" aria-label="Hội thoại phòng và DM Ban Đêm">
+      <div class="panel-header drawer-header chat-header">
+        <h2>💬 Hội thoại &amp; DM</h2>
+        <label for="drawerChatToggle" class="icon-btn drawer-close-btn" title="Thu gọn khung Hội thoại" aria-label="Thu gọn khung Hội thoại">✕</label>
+      </div>
+
+      <!-- NIGHT CENTER TABS (visible only during NIGHT) -->
+      <div id="centerNightTabs" class="center-night-tabs hidden">
+        <button class="center-tab active" data-night-view="ALL">📩 Tất cả DM Đêm</button>
+        <button class="center-tab" data-night-view="GUARD">🛡️ Bảo vệ</button>
+        <button class="center-tab" data-night-view="SEER">🔮 Tiên tri</button>
+        <button class="center-tab" data-night-view="WEREWOLF">🐺 Ma Sói</button>
+        <button class="center-tab" data-night-view="WITCH">🧪 Phù thủy</button>
+        <button class="center-tab tab-day-peek" data-night-view="DAY_CHAT">☀️ Xem lại Chat Ban Ngày</button>
+      </div>
+
+      <!-- CHAT FILTER BAR (filter by player) -->
+      <div id="chatFilterBar" class="chat-filter-bar hidden">
+        <span class="muted small">🔍 Lọc theo nhân vật:</span>
+        <select id="chatPlayerFilter" class="chat-filter-select">
+          <option value="ALL">👥 Tất cả mọi người</option>
+        </select>
+        <button id="btnClearChatFilter" type="button" class="btn btn-ghost btn-sm hidden">✕ Bỏ lọc</button>
+        <span id="chatFilterCount" class="muted small" style="margin-left:auto;"></span>
+      </div>
+
+      <!-- DAY/PUBLIC CHAT FEED -->
+      <div id="publicChatFeed" class="chat-feed"></div>
+
+      <!-- NIGHT CENTER DM FEED (spacious, unobstructed!) -->
+      <div id="centerDmFeed" class="chat-feed hidden"></div>
+
+      <!-- PUBLIC GM INPUT -->
+      <form id="gmPublicForm" class="chat-input-bar">
+        <span class="gm-tag">👑 Quản trò</span>
+        <input
+          id="gmPublicInput"
+          type="text"
+          placeholder="Xen ngang với tư cách Kẻ tổ chức (phím G · AI sẽ phản hồi ngay)..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary">Gửi</button>
+      </form>
+
+      <!-- NIGHT CENTER DM INPUT -->
+      <form id="centerGmDmForm" class="chat-input-bar hidden">
+        <select id="centerGmDmRoleSelect" class="dm-role-select" title="Chọn role để nhắn riêng ban đêm">
+          <option value="GUARD">🛡️ Bảo vệ</option>
+          <option value="SEER">🔮 Tiên tri</option>
+          <option value="WEREWOLF">🐺 Ma Sói</option>
+          <option value="WITCH">🧪 Phù thủy</option>
+        </select>
+        <input
+          id="centerGmDmInput"
+          type="text"
+          placeholder="Nhắn riêng cho role được chọn (sẽ gọi role đó trả lời ngay)..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-night">Gửi DM</button>
+      </form>
+    </section>
+
+    <!-- DRAWER 3 (RIGHT/COMMAND): GM CONTROLS & COMPACT DM HISTORY (DAY ONLY) -->
+    <aside id="gmDrawer" class="panel panel-right world-drawer drawer-gm" data-drawer="gm" aria-label="Điều khiển Quản trò">
+      <div class="panel-header drawer-header">
+        <h2>🎛️ Điều khiển Quản trò</h2>
+        <label for="drawerGmToggle" class="icon-btn drawer-close-btn" title="Thu gọn bảng Quản trò" aria-label="Thu gọn bảng Quản trò">✕</label>
+      </div>
+
+      <!-- PRE-GAME CONTROLS -->
+      <div id="preGameControls" class="control-box hidden">
+        <div class="pregame-tip">
+          🔒 <strong>Chưa công bố luật:</strong> Các người chơi chưa biết Ma Sói hay vai trò của mình. Để họ hoảng loạn hoặc gieo ý nghĩ tiềm thức trước khi công bố luật!
+        </div>
+        <div class="control-row">
+          <button id="btnPreAutoChat" class="btn btn-primary flex-1">▶️ Tự động nói chuyện</button>
+          <button id="btnPrePauseChat" class="btn btn-warning flex-1 hidden">⏸️ Tạm dừng</button>
+        </div>
+        <div class="control-row">
+          <button id="btnPreNextTurn" class="btn btn-secondary flex-1">💬 1 lượt tiếp theo</button>
+        </div>
+        <div class="control-row">
+          <button id="btnPreOpenInception" class="btn btn-secondary flex-1">💭 Gieo ý nghĩ tiềm thức</button>
+        </div>
+        <div class="control-row">
+          <button id="btnOpenAnnounceModal" class="btn btn-danger flex-1">📢 Công bố Luật chơi &amp; Phát Vai trò</button>
+        </div>
+      </div>
+
+      <!-- DAY CONTROLS -->
+      <div id="dayControls" class="control-box hidden">
+        <div id="timeSlotBar" class="time-slot-bar">
+          <span class="time-slot-pill" data-slot="MORNING">🌅 Sáng</span>
+          <span class="time-slot-pill" data-slot="NOON">☀️ Trưa</span>
+          <span class="time-slot-pill" data-slot="AFTERNOON">🌤️ Chiều</span>
+          <span class="time-slot-pill" data-slot="EVENING">🌇 Tối</span>
+        </div>
+        <div class="control-row">
+          <button id="btnAdvanceTimeSlot" class="btn btn-primary flex-1">⏭️ Chuyển khung giờ</button>
+        </div>
+        <div class="control-row">
+          <button id="btnParallelRooms" type="button" class="btn btn-secondary flex-1 parallel-mode-btn active" title="Bật = tất cả các phòng có ≥ 2 người diễn ra hội thoại song song cùng lúc">⚡ Song song tất cả phòng</button>
+        </div>
+        <div class="control-row">
+          <button id="btnAutoChat" class="btn btn-primary flex-1">▶️ Tự động thảo luận</button>
+          <button id="btnPauseChat" class="btn btn-warning flex-1 hidden">⏸️ Tạm dừng</button>
+        </div>
+        <div class="control-row">
+          <button id="btnNextTurn" class="btn btn-secondary flex-1">💬 1 lượt tiếp</button>
+          <button id="btnOpenInception" class="btn btn-secondary flex-1">💭 Gieo tiềm thức</button>
+        </div>
+        <div class="control-row">
+          <button id="btnRunVote" class="btn btn-danger flex-1">🗳️ Mở bỏ phiếu</button>
+          <button id="btnStartNight" class="btn btn-night flex-1">🌙 Ban Đêm</button>
+        </div>
+      </div>
+
+      <!-- NIGHT CONTROLS (spacious, no DM box competing for height!) -->
+      <div id="nightControls" class="control-box hidden">
+        <div class="night-step-title">Thứ tự gọi ban Đêm (DM hiện ở khung Hội thoại):</div>
+        <div class="night-steps-grid">
+          <button id="btnCallGuard" class="btn btn-secondary night-role-btn">
+            <span>1. 🛡️ Gọi Bảo vệ</span>
+            <span id="statusGuard" class="step-status">Chờ</span>
+          </button>
+          <button id="btnCallWolf" class="btn btn-secondary night-role-btn">
+            <span>2. 🐺 Gọi Ma Sói</span>
+            <span id="statusWolf" class="step-status">Chờ</span>
+          </button>
+          <button id="btnCallWitch" class="btn btn-secondary night-role-btn">
+            <span>3. 🧪 Gọi Phù thủy</span>
+            <span id="statusWitch" class="step-status">Chờ</span>
+          </button>
+          <button id="btnCallSeer" class="btn btn-secondary night-role-btn">
+            <span>4. 🔮 Gọi Tiên tri</span>
+            <span id="statusSeer" class="step-status">Chờ</span>
+          </button>
+        </div>
+        <div class="control-row" style="margin-top: 8px;">
+          <button id="btnRunAllNight" class="btn btn-night flex-1">⚡ Gọi lần lượt cả 4 role</button>
+        </div>
+
+        <div id="nightSummaryCard" class="night-summary-card"></div>
+
+        <div class="control-row" style="margin-top: 10px;">
+          <button id="btnOpenResolveNight" class="btn btn-primary flex-1">☀️ Duyệt kết quả &amp; Trời sáng</button>
+        </div>
+      </div>
+
+      <!-- ENDED CONTROLS -->
+      <div id="endedControls" class="control-box hidden">
+        <div id="winnerBanner" class="winner-banner"></div>
+        <button id="btnOpenDebrief" class="btn btn-secondary" style="width:100%; margin-top:8px;">
+          🏆 Tổng kết &amp; Phỏng vấn sau ván
+        </button>
+        <button id="btnStartNextSeason" class="btn btn-warning" style="width:100%; margin-top:8px;">
+          🏅 Mùa tiếp theo (Giữ Người Sống Sót)
+        </button>
+        <button id="btnEndedLobby" class="btn btn-primary" style="width:100%; margin-top:8px;">
+          🔄 Về Lobby chơi ván mới
+        </button>
+      </div>
+
+      <!-- SIDEBAR DM INBOX (hidden during NIGHT because Chat drawer owns Night DM!) -->
+      <div id="sidebarDmSection" class="dm-section">
+        <div class="dm-header">
+          <h3>📩 Lịch sử DM Đêm</h3>
+          <div class="dm-tabs" id="dmTabs">
+            <button class="dm-tab active" data-role="ALL">Tất cả</button>
+            <button class="dm-tab" data-role="GUARD">🛡️ Bảo vệ</button>
+            <button class="dm-tab" data-role="SEER">🔮 Tiên tri</button>
+            <button class="dm-tab" data-role="WEREWOLF">🐺 Sói</button>
+            <button class="dm-tab" data-role="WITCH">🧪 Phù thủy</button>
+          </div>
+        </div>
+        <div id="dmFeed" class="dm-feed"></div>
+        <form id="gmDmForm" class="dm-input-bar">
+          <select id="gmDmRoleSelect" title="Chọn role để nhắn riêng">
+            <option value="GUARD">🛡️ Bảo vệ</option>
+            <option value="SEER">🔮 Tiên tri</option>
+            <option value="WEREWOLF">🐺 Ma Sói</option>
+            <option value="WITCH">🧪 Phù thủy</option>
+          </select>
+          <input id="gmDmInput" type="text" placeholder="Ghi chú riêng cho role..." autocomplete="off" />
+          <button type="submit" class="btn btn-secondary btn-sm">Gửi</button>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL: SETTINGS -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2>⚙️ Cài đặt AI &amp; Hệ thống (v5.1 — Pixel World)</h2>
+        <button class="icon-btn" data-close-modal="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nguồn AI (Provider)</label>
+          <select id="cfgProvider">
+            <option value="gemini">Google Gemini API (Hỗ trợ thinkingBudget trực tiếp)</option>
+            <option value="openrouter">OpenAI-Compatible (OpenRouter / Custom API như premiumshop.tech)</option>
+            <option value="demo">Chế độ Demo Offline (Chạy thử ngay không cần API Key)</option>
+          </select>
+        </div>
+
+        <div id="cfgGeminiFields">
+          <div class="form-group">
+            <label>Gemini API Key</label>
+            <input id="cfgGeminiKey" type="password" placeholder="AIza..." />
+            <div class="help-text">Lấy tại Google AI Studio (aistudio.google.com). Key được lưu cục bộ trên máy bạn.</div>
+          </div>
+          <div class="form-group">
+            <label>Model cho nhóm IQ Thường (mặc định)</label>
+            <div class="input-with-btn">
+              <input id="cfgGeminiModel" type="text" list="geminiModelsList" placeholder="gemini-2.5-flash" />
+              <button id="btnLoadGeminiModels" type="button" class="btn btn-secondary btn-sm">🔄 Tải list</button>
+            </div>
+            <datalist id="geminiModelsList">
+              <option value="gemini-2.5-flash"></option>
+              <option value="gemini-2.5-flash-lite"></option>
+              <option value="gemini-2.5-pro"></option>
+              <option value="gemini-2.0-flash"></option>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label>Model riêng cho Thiên tài L / Senku (tùy chọn — để trống để dùng chung)</label>
+            <input id="cfgGeminiGeniusModel" type="text" list="geminiModelsList" placeholder="VD: gemini-2.5-pro (để trống = dùng chung)" />
+          </div>
+        </div>
+
+        <div id="cfgOpenRouterFields" class="hidden">
+          <div class="form-group">
+            <label>API Key</label>
+            <input id="cfgOpenRouterKey" type="password" placeholder="sk-..." />
+          </div>
+          <div class="form-group">
+            <label>Base URL (Endpoint OpenAI-compatible)</label>
+            <input id="cfgOpenRouterBaseUrl" type="text" list="baseUrlPresets" placeholder="https://premiumshop.tech/v1" />
+            <datalist id="baseUrlPresets">
+              <option value="https://premiumshop.tech/v1"></option>
+              <option value="https://openrouter.ai/api/v1"></option>
+              <option value="https://api.openai.com/v1"></option>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label>Model cho nhóm IQ Thường (mặc định)</label>
+            <div class="input-with-btn">
+              <input id="cfgOpenRouterModel" type="text" list="openRouterModelsList" placeholder="VD: claude-haiku-5.5 hoặc google/gemini-2.5-flash" />
+              <button id="btnLoadOpenRouterModels" type="button" class="btn btn-secondary btn-sm">🔄 Tải /models</button>
+            </div>
+            <datalist id="openRouterModelsList">
+              <option value="cx/gpt-6.3-astra"></option>
+              <option value="claude-opus-5.5"></option>
+              <option value="claude-sonnet-5.5"></option>
+              <option value="claude-haiku-5.5"></option>
+              <option value="google/gemini-2.5-flash"></option>
+              <option value="openai/gpt-4o-mini"></option>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label>Model riêng cho Thiên tài L / Senku (tùy chọn)</label>
+            <input id="cfgOpenRouterGeniusModel" type="text" list="openRouterModelsList" placeholder="VD: cx/gpt-6.3-astra hoặc claude-opus-5.5" />
+          </div>
+        </div>
+
+        <div id="cfgDemoNotice" class="info-banner hidden">
+          Chế độ Demo Offline v5.1 — Pixel World giả lập đầy đủ (10–13 AI · 6 phòng chạy song song · 7 vai trò · Hiện trường vụ án · Suy sụp/Thức tỉnh · Thợ săn · Tiên tri) mà không tốn API.
+        </div>
+
+        <div class="form-group">
+          <label>Độ trễ giữa mỗi lượt AI tự động nói (ms): <strong id="cfgDelayLabel">2200 ms</strong></label>
+          <input id="cfgTurnDelay" type="range" min="600" max="6000" step="200" value="2200" />
+        </div>
+
+        <div id="testResultBox" class="test-result hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnTestConn" class="btn btn-secondary">🔌 Kiểm tra kết nối</button>
+        <div class="flex-1"></div>
+        <button class="btn btn-ghost" data-close-modal="settingsModal">Đóng</button>
+        <button id="btnSaveSettings" class="btn btn-primary">💾 Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TRUST GRAPH -->
+  <div id="trustModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2>🕸️ Sơ đồ Tin tưởng &amp; Nghi ngờ (Trust Graph)</h2>
+        <button class="icon-btn" data-close-modal="trustModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="trust-toolbar">
+          <button class="dm-tab active" data-trust-filter="ALL">Tất cả</button>
+          <button class="dm-tab" data-trust-filter="SUSPECT">🔴 Chỉ Nghi ngờ</button>
+          <button class="dm-tab" data-trust-filter="TRUST">🟢 Chỉ Tin tưởng</button>
+          <button id="btnTrustClearFocus" class="btn btn-ghost btn-sm hidden">✕ Bỏ lọc nhân vật</button>
+          <span class="muted small" style="margin-left:auto;">Bấm vào tên 1 người để xem riêng</span>
+        </div>
+        <div id="trustSvgWrap" class="trust-svg-wrap"></div>
+        <div id="trustDetailBar" class="trust-detail-bar muted small">
+          Mũi tên Đỏ = Nghi ngờ · Mũi tên Xanh = Tin tưởng (độ đậm thể hiện mức độ).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SECRET WHISPER -->
+  <div id="whisperModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🤫 Thì thầm bí mật (Chỉ 2 người &amp; Quản trò thấy)</h2>
+        <button class="icon-btn" data-close-modal="whisperModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small" style="margin-top:0;">
+          8 người chơi còn lại tuyệt đối không biết cuộc trò chuyện này. Người gửi sẽ lén nhắn 1 câu ngắn và người nhận đáp lại 1 câu ngắn.
+        </p>
+        <div class="control-row" style="gap: 10px;">
+          <div class="form-group flex-1">
+            <label>Người mở lời:</label>
+            <select id="whisperFromSelect"></select>
+          </div>
+          <div class="form-group flex-1">
+            <label>Người nhận:</label>
+            <select id="whisperToSelect"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Gợi ý tình huống (tùy chọn):</label>
+          <input id="whisperHintInput" type="text" placeholder="VD: Rủ bắt tay chống lại người đang nói nhiều nhất..." />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnWhisperRandomPair" type="button" class="btn btn-secondary">🎲 Chọn cặp thú vị</button>
+        <div class="flex-1"></div>
+        <button class="btn btn-ghost" data-close-modal="whisperModal">Hủy</button>
+        <button id="btnConfirmWhisper" type="button" class="btn btn-primary">🤫 Thực hiện thì thầm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: POST-GAME DEBRIEF & INTERVIEW -->
+  <div id="debriefModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2>🏆 Tổng kết ván đấu &amp; Phỏng vấn hậu trường</h2>
+        <button class="icon-btn" data-close-modal="debriefModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="debriefSummary" class="debrief-summary"></div>
+        <div id="debriefRoster" class="debrief-roster"></div>
+
+        <div class="debrief-interview-box">
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>🎙️ Phỏng vấn AI sau khi tiết lộ toàn bộ vai trò thật:</label>
+            <div class="input-with-btn">
+              <select id="debriefPlayerSelect" style="max-width:210px;"></select>
+              <input id="debriefQuestionInput" type="text" placeholder="Câu hỏi tùy chọn (để trống = hỏi cảm nghĩ tổng quan)..." />
+              <button id="btnRunInterview" type="button" class="btn btn-primary btn-sm">🎙️ Phỏng vấn</button>
+            </div>
+          </div>
+          <div id="debriefInterviewsFeed" class="debrief-interviews-feed"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnDebriefExportMd" type="button" class="btn btn-secondary">📝 Xuất biên bản (.md)</button>
+        <div class="flex-1"></div>
+        <button class="btn btn-ghost" data-close-modal="debriefModal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ANNOUNCE RULES -->
+  <div id="announceModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📢 Công bố Luật chơi &amp; Phát Vai trò</h2>
+        <button class="icon-btn" data-close-modal="announceModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small" style="margin-top:0;">
+          Khi xác nhận, 10 người chơi sẽ biết luật Death Game Ma Sói (thua = chết thật) và nhận vai trò bí mật. 2 người tiếp theo sẽ phản ứng ngay lập tức.
+        </p>
+        <div class="form-group">
+          <label>Lời công bố của Quản trò (để trống để dùng lời dẫn chuẩn Death Game):</label>
+          <textarea id="announceCustomInput" rows="4" placeholder="VD: Trò chơi bắt đầu..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="announceModal">Chưa công bố</button>
+        <button id="btnConfirmAnnounce" class="btn btn-danger">📢 Công bố ngay &amp; Bắt đầu Ngày 1</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VOTE RESULT CONFIRMATION -->
+  <div id="voteModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2>🗳️ Kết quả Bỏ phiếu Treo cổ</h2>
+        <button class="icon-btn" data-close-modal="voteModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="voteTallyList" class="vote-tally-list"></div>
+
+        <div class="control-row" style="margin-top: 12px;">
+          <button id="btnRunDefense" type="button" class="btn btn-secondary flex-1">
+            🎤 Cho người cao phiếu biện hộ sinh tử
+          </button>
+        </div>
+
+        <div class="form-group" style="margin-top: 14px;">
+          <label>Quản trò chốt quyết định xử tử:</label>
+          <select id="voteLynchSelect"></select>
+        </div>
+
+        <label class="toggle-chip" style="margin-top: 6px; display: inline-flex;">
+          <input type="checkbox" id="voteLastWordsCheck" checked />
+          <span>💀 Cho người bị xử tử nói lời trăng trối cuối cùng</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="voteModal">Để sau</button>
+        <button id="btnConfirmLynch" class="btn btn-danger">⚖️ Xác nhận kết quả</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NIGHT RESOLUTION CONFIRMATION -->
+  <div id="resolveNightModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>☀️ Duyệt kết quả Ban Đêm</h2>
+        <button class="icon-btn" data-close-modal="resolveNightModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="resolveNightDetails" class="resolve-details"></div>
+        <div class="form-group" style="margin-top: 12px;">
+          <label>Danh sách người chết đêm nay (Quản trò có thể tick chỉnh sửa nếu muốn):</label>
+          <div id="resolveDeathCheckboxes" class="death-checkbox-grid"></div>
+        </div>
+        <div class="form-group">
+          <label>Lời dẫn Trời sáng của Quản trò (để trống để tự động tạo):</label>
+          <textarea id="resolveAnnouncementInput" rows="2" placeholder="VD: Trời sáng rồi! Đêm qua có 1 người đã không qua khỏi..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="resolveNightModal">Hủy</button>
+        <button id="btnConfirmResolveNight" class="btn btn-primary">☀️ Công bố Trời sáng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GM STICKY NOTE -->
+  <div id="gmNoteModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <h2 id="gmNoteModalTitle">📝 Ghi chú Quản trò</h2>
+        <button class="icon-btn" data-close-modal="gmNoteModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Ghi chú ngắn của riêng bạn về nhân vật này (AI không thấy):</label>
+          <input id="gmNoteInput" type="text" maxlength="160" placeholder="VD: Đang diễn rất sâu · Sắp bị L gài bẫy..." />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnClearGmNote" type="button" class="btn btn-ghost">Xóa ghi chú</button>
+        <div class="flex-1"></div>
+        <button class="btn btn-ghost" data-close-modal="gmNoteModal">Hủy</button>
+        <button id="btnSaveGmNote" type="button" class="btn btn-primary">💾 Lưu note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SPLIT-SCREEN DUEL ARENA 1v1 -->
+  <div id="duelModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide duel-modal-card">
+      <div class="modal-header">
+        <h2>⚔️ Đấu trường Đối chất 1v1</h2>
+        <button class="icon-btn" data-close-modal="duelModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="duel-setup">
+          <div class="duel-setup-row">
+            <select id="duelFighterASelect" title="Chọn Đấu thủ A"></select>
+            <span class="muted small" style="font-weight:800;">⚡ VS</span>
+            <select id="duelFighterBSelect" title="Chọn Đấu thủ B"></select>
+          </div>
+          <div class="duel-setup-row">
+            <input id="duelTopicInput" type="text" placeholder="Chủ đề đối chất (tùy chọn — VD: Ai là Ma Sói đêm qua?)..." />
+            <button id="btnStartDuel" type="button" class="btn btn-danger">⚔️ Bắt đầu Đối chất 1v1</button>
+          </div>
+        </div>
+
+        <div id="duelArena" class="duel-arena" style="margin-top:12px;"></div>
+        <div id="duelTurnsFeed" class="duel-feed" style="margin-top:10px;"></div>
+      </div>
+      <div class="modal-footer">
+        <span class="muted small">2 đấu thủ đối chất tay đôi và nhóm còn lại sẽ bày tỏ sự ủng hộ.</span>
+        <div class="flex-1"></div>
+        <button class="btn btn-ghost" data-close-modal="duelModal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIDENTIAL DOSSIER -->
+  <div id="dossierModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide dossier-modal-card">
+      <div class="modal-header">
+        <h2 id="dossierModalTitle">🗂️ Hồ sơ mật Nhân vật</h2>
+        <button class="icon-btn" data-close-modal="dossierModal">✕</button>
+      </div>
+      <div id="dossierModalBody" class="modal-body dossier-body"></div>
+      <div class="modal-footer">
+        <span class="muted small">Bấm vào avatar bất kỳ ở cột trái hoặc bàn tròn để xem hồ sơ mật.</span>
+        <div class="flex-1"></div>
+        <button class="btn btn-ghost" data-close-modal="dossierModal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CASE TIMELINE / EVIDENCE BOARD -->
+  <div id="timelineModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2>📌 Bảng Chứng Cứ &amp; Dòng Thời Gian Vụ Án</h2>
+        <button class="icon-btn" data-close-modal="timelineModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="timelineBoard" class="timeline-board"></div>
+      </div>
+      <div class="modal-footer">
+        <span class="muted small">Bấm vào sự kiện có gắn thẻ nhảy tin để xem lại đúng đoạn hội thoại.</span>
+        <div class="flex-1"></div>
+        <button class="btn btn-ghost" data-close-modal="timelineModal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SUBCONSCIOUS INCEPTION (GIEO Ý NGHĨ TIỀM THỨC) -->
+  <div id="inceptionModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-header">
+        <h2>💭 Gieo Ý Nghĩ Tiềm Thức (Inception)</h2>
+        <button class="icon-btn" data-close-modal="inceptionModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="inception-tip">
+          💭 Gieo một suy nghĩ vô hình vào tiềm thức của 1 AI còn sống. Nhân vật sẽ tin rằng đó là <strong>trực giác của chính mình</strong> ở lượt suy nghĩ kế tiếp!
+        </div>
+        <div class="form-group">
+          <label>Chọn nhân vật nhận ý nghĩ tiềm thức:</label>
+          <select id="inceptionPlayerSelect"></select>
+        </div>
+        <div class="form-group">
+          <label>Nội dung ý nghĩ tiềm thức:</label>
+          <textarea id="inceptionTextInput" rows="3" maxlength="280" placeholder="VD: Cảm giác có ai đó vừa nói dối về vị trí ở Phòng Y tế..."></textarea>
+        </div>
+        <div class="inception-presets" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+          <button type="button" class="btn btn-ghost btn-sm" data-inception-preset="Có kẻ đang diễn vai nạn nhân quá hoàn hảo — hãy thử gài bẫy họ.">🎭 Nghi kẻ diễn sâu</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-inception-preset="Đừng tin bất kỳ ai ở cùng phòng lúc nãy, có thể họ đang che giấu manh mối.">🚪 Nghi người cùng phòng</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-inception-preset="Mình đang bị đẩy vào thế tử, phải chủ động phản công ngay nếu không sẽ chết!">🔥 Áp lực sinh tồn</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="inceptionModal">Hủy</button>
+        <button id="btnConfirmInception" type="button" class="btn btn-primary">💭 Gieo vào tiềm thức</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HALL OF FAME & MULTI-SEASON ANALYTICS -->
+  <div id="hallOfFameModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2>🏆 Bảng Vàng &amp; Thống Kê Nhiều Mùa (Hall of Fame)</h2>
+        <button class="icon-btn" data-close-modal="hallOfFameModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="hofContent"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnClearHof" type="button" class="btn btn-ghost btn-sm">🗑️ Xóa lịch sử thống kê</button>
+        <div class="flex-1"></div>
+        <button class="btn btn-ghost" data-close-modal="hallOfFameModal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="avatars.js"></script>
+  <script src="pixelMap.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

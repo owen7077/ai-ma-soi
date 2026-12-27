@@ -1,0 +1,42 @@
+{
+  "name": "ai-ma-soi",
+  "version": "5.1.0",
+  "description": "AI Ma Sói v5.1 — Pixel World: private bedroom keys, night dorm routing, dusk/night/dawn pacing, natural Vietnamese dialogue, and compact HUD",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/engine.test.js && node tests/dialogue.test.js",
+    "build:exe": "electron-builder --win portable --x64",
+    "build:dir": "electron-builder --win --x64 --dir"
+  },
+  "author": "AI Ma Sói",
+  "license": "MIT",
+  "build": {
+    "appId": "com.aimasoi.v1",
+    "productName": "AI Ma Soi",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "AI-Ma-Soi-v5.1-Portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  }
+}
