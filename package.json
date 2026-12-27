@@ -5,7 +5,7 @@
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node tests/engine.test.js && node tests/dialogue.test.js",
+    "test": "node tests/engine.test.js && node tests/dialogue.test.js && node tests/publicView.test.js",
     "build:exe": "electron-builder --win portable --x64",
     "build:dir": "electron-builder --win --x64 --dir"
   },

@@ -15,6 +15,7 @@
     localStorage.showCamera = String(!camera.hidden);
   }
   camera.hidden = localStorage.showCamera !== 'true';
+  byId('openAudience').onclick = () => window.api.openAudience();
   byId('cameraToggle').onclick = toggleCamera;
   style.value = localStorage.captionStyle || 'portrait';
   style.onchange = () => {

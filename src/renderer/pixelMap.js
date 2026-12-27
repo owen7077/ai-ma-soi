@@ -1960,6 +1960,10 @@
   }
 
   function resolveAutoFollowTarget(nowMs) {
+    const previous = actors.get(camera.lastFollowedActorId);
+    if (previous && nowMs < camera.followHoldUntilMs) {
+      return { x: previous.x, y: previous.y - 8, zoom: FOLLOW_SPEAKER_ZOOM };
+    }
     // 1. Collect currently typing actors
     const typingActors = [];
     for (const id of currentOpts.typingSet) {
@@ -1972,7 +1976,7 @@
       const inActiveRoom = typingActors.find((a) => a.roomId === currentOpts.activeRoomId);
       if (inActiveRoom) {
         camera.lastFollowedActorId = inActiveRoom.id;
-        camera.followHoldUntilMs = nowMs + 2200;
+        camera.followHoldUntilMs = nowMs + 3500;
         return { x: inActiveRoom.x, y: inActiveRoom.y - 8, zoom: FOLLOW_SPEAKER_ZOOM };
       }
 
@@ -1992,7 +1996,7 @@
       const crimeRoomId = currentState && currentState.activeCrimeScene && currentState.activeCrimeScene.roomId;
       const chosen = (crimeRoomId && typingActors.find((a) => a.roomId === crimeRoomId)) || typingActors[0];
       camera.lastFollowedActorId = chosen.id;
-      camera.followHoldUntilMs = nowMs + 2200;
+      camera.followHoldUntilMs = nowMs + 3500;
       return { x: chosen.x, y: chosen.y - 8, zoom: FOLLOW_SPEAKER_ZOOM };
     }
 
@@ -2010,10 +2014,12 @@
       }
     }
     if (latestActor) {
+      if (camera.lastFollowedActorId !== latestActor.id) camera.followHoldUntilMs = nowMs + 3500;
       camera.lastFollowedActorId = latestActor.id;
-      return { x: latestActor.x, y: latestActor.y - 8, zoom: 1.68 };
+      return { x: latestActor.x, y: latestActor.y - 8, zoom: FOLLOW_SPEAKER_ZOOM };
     }
 
+    camera.lastFollowedActorId = null;
     // 3. Fallback to framing the active room camera
     const fallbackRoomId = (currentOpts.activeRoomId && ROOMS[currentOpts.activeRoomId])
       ? currentOpts.activeRoomId

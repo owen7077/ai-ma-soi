@@ -24,6 +24,26 @@ try {
 }
 
 let mainWindow = null;
+const publicView = require('./publicView');
+let audience = null;
+
+function openAudience() {
+  if (audience) return audience.show();
+  const win = new BrowserWindow({
+    width: 1280, height: 720, useContentSize: true, autoHideMenuBar: true,
+    backgroundColor: '#090e19',
+    webPreferences: {
+      sandbox: true, contextIsolation: true, nodeIntegration: false,
+      preload: path.join(__dirname, 'audiencePreload.js')
+    }
+  });
+  audience = win;
+  win.on('closed', () => { audience = null; });
+  win.webContents.on('did-finish-load', () => {
+    win.webContents.send('audience:view', publicView(engine.getSnapshot()));
+  });
+  win.loadFile(path.join(__dirname, '../renderer/audience.html'));
+}
 let configStore = null;
 let historyStore = null;
 let aiClient = null;
@@ -83,6 +103,7 @@ function broadcastState() {
     saveSurvivorsList(engine.getSurvivorsForNextSeason());
   }
   sendToRenderer('game:state', snap);
+  audience?.webContents.send('audience:view', publicView(snap));
 }
 
 function setAutoChat(running) {
@@ -257,11 +278,15 @@ function createWindow() {
   mainWindow.on('closed', () => {
     setAutoChat(false);
     cancelInFlight();
+    audience?.close();
     mainWindow = null;
   });
 }
 
 function registerIpcHandlers() {
+  ipcMain.handle('audience:open', event => {
+    if (event.sender === mainWindow.webContents) openAudience();
+  });
   ipcMain.on('game:readingDialogue', (event, value) => {
     if (event.sender === mainWindow?.webContents) readingDialogue = value === true;
   });
