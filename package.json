@@ -1,7 +1,7 @@
 {
   "name": "ai-ma-soi",
-  "version": "6.0.0",
-  "description": "AI Ma Sói v6.0 — Pixel World",
+  "version": "6.0.1",
+  "description": "AI Ma Sói v6.0.1 — Pixel World",
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
@@ -32,7 +32,7 @@
       ]
     },
     "portable": {
-      "artifactName": "AI-Ma-Soi-v6.0-Portable.exe"
+      "artifactName": "AI-Ma-Soi-v6.0.1-Portable.exe"
     }
   },
   "devDependencies": {

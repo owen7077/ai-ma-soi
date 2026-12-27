@@ -1,10 +1,10 @@
-# AI Ma Sói v6.0 — Pixel World
+# AI Ma Sói v6.0.1 — Pixel World
 
 Ứng dụng desktop Windows (`.exe`) mô phỏng ván **Ma Sói tâm lý sinh tử trong Khu Cách Ly 6 Phòng cho 10–13 AI** với đồ họa **2.5D Pixel Art phong cách Stardew Valley** và mô phỏng **hội thoại song song thời gian thực** dưới sự điều phối của bạn trong vai **Quản trò (Kẻ tổ chức trò chơi)**.
 
 ## Bản phát hành v6.0
 
-Tải **AI-Ma-Soi-v6.0-Portable.exe** trong Assets để chơi trên Windows x64. Không cần cài đặt. Tệp Source code dành cho lập trình viên.
+Tải **AI-Ma-Soi-v6.0.1-Portable.exe** trong Assets để chơi trên Windows x64. Không cần cài đặt. Tệp Source code dành cho lập trình viên.
 
 - Thanh quản trò một hàng. Mở **Tin mới** để xem lại sự kiện và chuyển đến phòng liên quan.
 - Lời thoại và trạng thái suy nghĩ không làm co bản đồ. Chọn chân dung, phụ đề hoặc bong bóng trong **Tùy chọn**.
@@ -51,7 +51,7 @@ Các luật chơi, vai trò, persona, song song phòng và hệ thống bằng c
 
 ## Cách chạy & Đóng gói
 
-- Chạy bản đóng gói: `dist\AI-Ma-Soi-v6.0-Portable.exe`
+- Chạy bản đóng gói: `dist\AI-Ma-Soi-v6.0.1-Portable.exe`
 - Chạy từ mã nguồn: `npm start`
 - Chạy test tự động: `npm test`
 - Đóng gói lại `.exe`: `npm run build:exe`

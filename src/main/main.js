@@ -242,7 +242,7 @@ function createWindow() {
     height: 900,
     minWidth: 1100,
     minHeight: 720,
-    title: 'AI Ma Sói v6.0 — Pixel World',
+    title: 'AI Ma Sói v6.0.1 — Pixel World',
     backgroundColor: '#0f172a',
     autoHideMenuBar: true,
     webPreferences: {

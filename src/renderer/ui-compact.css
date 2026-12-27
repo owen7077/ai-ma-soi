@@ -441,3 +441,5 @@ body.playing.hide-ui #gameView { grid-template-columns: 1fr 0; }
 #worldStage #viewDock::before { content: '⠿'; padding: 4px; color: #adbed0; }
 #appearancePopover { max-height: calc(100vh - 80px); overflow-y: auto; }
 #appearancePopover > * { flex-shrink: 0; }
+/* Leave the lower edge free for multi-page dialogue at 1100 × 720. */
+#worldStage #mapCameraControls:not(.moved) { top: 100px; bottom: auto; }
