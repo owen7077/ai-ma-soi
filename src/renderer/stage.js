@@ -7,6 +7,9 @@
   const caption = byId('compactDialogue');
   const style = byId('captionStyle');
 
+  byId('newsPanel').addEventListener('click', event => {
+    if (event.target.closest('button')) byId('newsPanel').hidePopover();
+  });
   function toggleCamera() {
     camera.hidden = !camera.hidden;
     localStorage.showCamera = String(!camera.hidden);

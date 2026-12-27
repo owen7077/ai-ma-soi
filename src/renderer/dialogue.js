@@ -42,6 +42,7 @@ window.createDialogue = function createDialogue(els, renderAvatar, getPlayer, is
     dialogueRoom = roomId;
     dialoguePages = paginateDialogueText(text);
     readingLongMessage = dialoguePages.length > 1 || queuedDialogue.length > 0;
+    els.compactDialogue.dataset.long = String(readingLongMessage || !message.playerId);
     if (readingLongMessage) window.api.readingDialogue(true);
     dialoguePageIndex = 0;
 

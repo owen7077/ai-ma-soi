@@ -531,15 +531,22 @@
       button.dataset.target = targetId;
       button.disabled = target.disabled;
       button.textContent = target.textContent;
+      if (button === deckPlay) button.textContent = running ? 'Ⅱ Dừng' : '▶ Chạy';
+      if (button === deckNext) button.textContent = 'Lượt tiếp';
+      if (targetId === 'btnOpenAnnounceModal') button.textContent = 'Công bố luật';
+      if (targetId === 'btnAdvanceTimeSlot') button.textContent = 'Sang ' + ({ MORNING: 'trưa', NOON: 'chiều', AFTERNOON: 'tối' }[state.timeSlot] || 'tối');
     }
-    const events = (state.caseTimeline || []).slice(-3).reverse();
+    const events = (state.caseTimeline || []).slice(-8).reverse();
+    const news = document.getElementById('newsToggle');
+    news.textContent = 'Tin mới' + (events.length ? ' · ' + events.length : '');
+    news.title = events[0]?.title || 'Chưa có sự kiện';
     if (recentEvents.dataset.latest === (events[0]?.id || 'empty')) return;
     recentEvents.dataset.latest = events[0]?.id || 'empty';
     recentEvents.replaceChildren();
     if (!events.length) recentEvents.textContent = 'Chưa có sự kiện';
     for (const item of events) {
       const button = document.createElement('button');
-      button.textContent = item.title;
+      button.textContent = [item.title, item.detail].filter(Boolean).join(' · ');
       button.title = [item.title, item.detail].filter(Boolean).join(' · ');
       button.addEventListener('click', () => {
         if (item.msgId) jumpToPublicMessage(item.msgId);
@@ -1610,6 +1617,15 @@
     const isLobby = state.phase === 'LOBBY';
     els.lobbyView.classList.toggle('hidden', !isLobby);
     els.gameView.classList.toggle('hidden', isLobby);
+    document.body.classList.toggle('playing', !isLobby);
+    if (isLobby) document.body.classList.remove('hide-ui');
+    const info = document.getElementById('gameInfo');
+    if (isLobby) {
+      els.phaseBadge.after(els.tokenPill);
+      document.querySelector('.topbar-right').prepend(els.providerPill);
+    } else if (!info.contains(els.tokenPill)) {
+      info.append(els.tokenPill, els.providerPill);
+    }
     els.btnBackToLobby.classList.toggle('hidden', isLobby);
     els.btnSaveGame.classList.toggle('hidden', isLobby);
     els.btnExportMd.classList.toggle('hidden', isLobby);
@@ -1626,7 +1642,7 @@
       els.phaseBadge.textContent = '🏠 LOBBY';
     } else if (state.phase === 'PRE_GAME') {
       els.phaseBadge.classList.add('phase-pregame');
-      els.phaseBadge.textContent = '🔒 MỞ MÀN · CHƯA CÔNG BỐ LUẬT';
+      els.phaseBadge.textContent = 'Mở màn';
     } else if (state.phase === 'DAY') {
       els.phaseBadge.classList.add('phase-day');
       const slotShort = TIME_SLOT_LABELS[state.timeSlot] || '☀️ Ban Ngày';

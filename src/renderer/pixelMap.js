@@ -2225,7 +2225,7 @@
     for (const actor of sortedActors) {
       const isTyping = currentOpts.typingSet.has(actor.id);
       const speech = recentSpeechByPlayer.get(actor.id);
-      const showQuote = speech && (speech.expiresAt > nowMs || currentOpts.hoverPlayerId === actor.id);
+      const showQuote = typeof document !== 'undefined' && document.body.dataset.captions === 'bubble' && speech && (speech.expiresAt > nowMs || currentOpts.hoverPlayerId === actor.id);
       if (!isTyping && !showQuote) continue;
 
       const anchor = worldToScreen(actor.x, actor.y - 21);

@@ -206,7 +206,7 @@ body[data-layout="map-first"] .game-view.map-first-layout:not(.hidden) {
   --deck-panel-width: clamp(310px, 29vw, 420px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 0;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   transition: none;
   padding: 8px;
   gap: 6px;
@@ -284,7 +284,7 @@ body[data-layout="map-first"]:not(.focus-mode):is(
 }
 
 .game-view.map-first-layout > .world-stage {
-  grid-area: 3 / 1;
+  grid-area: 1 / 1;
   min-width: 0;
   min-height: 0;
   border: 1px solid var(--px-border-frame);
@@ -292,7 +292,7 @@ body[data-layout="map-first"]:not(.focus-mode):is(
 }
 
 .game-view.map-first-layout > :is(#playersDrawer, #chatDrawer, #gmDrawer).world-drawer {
-  grid-area: 3 / 2;
+  grid-area: 1 / 2;
   position: relative;
   inset: auto;
   width: auto;
@@ -379,9 +379,61 @@ body[data-layout="map-first"]:not(.focus-mode):is(
 #worldStage .compact-dialogue-text { font-size: 16px; min-height: 0; }
 #worldStage .compact-dialogue-heading { color: #ffda9c; }
 body[data-captions="subtitles"] #worldStage #dialoguePortrait,
-body[data-captions="bubble"] #worldStage #compactDialogue { display: none; }
+body[data-captions="bubble"] #worldStage #compactDialogue:not([data-long="true"]) { display: none; }
 body[data-captions="subtitles"] #worldStage #compactDialogue { background: #080b10d9; border: none; text-align: center; }
 #worldStage .grip { cursor: grab; touch-action: none; }
 #mapCameraControls.grip::before { content: '⠿'; padding: 6px; }
 #worldStage #compactDialogue.moved, #worldStage #mapCameraControls.moved { bottom: auto; right: auto; transform: none; }
 .hide-ui #worldStage :is(.map-hud, #mapCameraControls), .hide-ui #gameView > .world-drawer { visibility: hidden !important; }
+
+body:not(.playing) :is(.command-deck,#newsToggle,#cameraBack,#pinRoom,#soundToggle,#cameraToggle,#resetLayout),
+.playing .topbar .brand, .playing #mapHudTop .map-hud-bar,
+#newsPanel:not(:popover-open), .command-deck button[hidden] { display: none !important; }
+.playing .topbar.topbar-hud .topbar-right { flex: none; overflow: visible; }
+.playing .command-deck { flex: 1; padding: 0; background: none; border: none; flex-wrap: nowrap; }
+.playing .topbar :is(.command-deck button,#newsToggle,#cameraBack,.appearance-popover button) {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.playing .topbar :is(#cameraBack,#soundToggle,#pinRoom) {
+  color: #dfebf5;
+  background: #203247;
+  border: 1px solid #45576a;
+  cursor: pointer;
+}
+.playing #deckPhase { background: #f5c67e; color: #251b10; border: none; }
+.playing #drawerDock button:not(.active), .playing #newsToggle {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #c1d2e3;
+}
+.playing #drawerDock button:hover, .playing #newsToggle:hover { background: #20364a; }
+#newsPanel:popover-open {
+  position: fixed;
+  inset: 54px 18px auto auto;
+  margin: 0;
+  width: min(390px, 90vw);
+  max-height: 70vh;
+  display: block;
+  overflow: auto;
+  background: #101a27;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px #0008;
+}
+#newsPanel #recentEvents { flex-direction: column; margin-top: 10px; }
+#newsPanel #recentEvents button { text-align: left; white-space: normal; padding: 10px; line-height: 1.45; }
+#worldStage #roomTabsBar { opacity: .12; transition: opacity .15s; }
+#worldStage #roomTabsBar:is(:hover,:focus-within) { opacity: 1; }
+#worldStage .map-hud-dock-row { opacity: .1; transition: opacity .15s; }
+#worldStage .map-hud-dock-row:is(:hover,:focus-within) { opacity: 1; }
+body.playing.hide-ui .topbar { visibility: hidden; }
+body.playing.hide-ui #gameView { grid-template-columns: 1fr 0; }
+@media(max-width: 1250px) {
+  .playing .topbar .command-deck button { font-size: 12px; padding: 4px 6px; }
+  .playing .hud-count-pill { display: none; }
+}

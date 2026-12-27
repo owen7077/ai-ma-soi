@@ -26,16 +26,45 @@
       </div>
     </div>
 
+    <div class="command-deck" aria-label="Điều khiển Quản trò">
+      <div class="command-actions">
+        <button type="button" id="deckPlay" class="btn btn-secondary">Chạy tự động</button>
+        <button type="button" id="deckNext" class="btn btn-secondary">Lượt tiếp</button>
+        <button type="button" id="deckPhase" class="btn btn-primary">Công bố luật</button>
+      </div>
+    <!-- DRAWER TRIGGERS DOCK -->
+    <div id="drawerDock" class="drawer-dock" role="toolbar" aria-label="Ngăn kéo giao diện">
+      <button type="button" id="btnDrawerPlayers" class="hud-drawer-btn" data-drawer-trigger="players" title="Mở / Thu gọn danh sách Người chơi" aria-controls="playersDrawer" aria-expanded="false">
+        <span>Người chơi</span>
+        <span class="hud-count-pill">(<span id="aliveCount">10</span>/<span id="totalPlayersCount">10</span>)</span>
+      </button>
+      <button type="button" id="btnDrawerChat" class="hud-drawer-btn" data-drawer-trigger="chat" title="Mở / Thu gọn ngăn Hội thoại &amp; DM Ban Đêm" aria-controls="chatDrawer" aria-expanded="false">
+        <span>Hội thoại</span>
+      </button>
+      <button type="button" id="btnDrawerGm" class="hud-drawer-btn" data-drawer-trigger="gm" title="Mở / Thu gọn ngăn Điều khiển Quản trò" aria-controls="gmDrawer" aria-expanded="false">
+        <span>Quản trò</span>
+      </button>
+    </div>
+
+    </div>
+      <button id="cameraBack" hidden>↶ Quay lại</button>
+    <button class="hud-drawer-btn" id="newsToggle" popovertarget="newsPanel">Tin mới</button>
+    <div class="deck-news" id="newsPanel" popover>
+      <button id="deckNews" title="Xem toàn bộ dòng thời gian">Tin quan trọng ↗</button>
+      <div id="recentEvents"></div>
+    </div>
+
     <div class="topbar-right">
       <button type="button" id="providerPill" class="pill-btn" title="Mở Cài đặt AI">
         <span class="dot"></span>
         <span id="providerPillText">Chưa cấu hình</span>
       </button>
-      <button type="button" id="btnTrustGraph" class="btn btn-ghost btn-sm hidden" title="Mở Sơ đồ Tin tưởng / Nghi ngờ (Phím tắt: T)">🕸️ Sơ đồ</button>
-      <button type="button" id="btnCaseTimeline" class="btn btn-ghost btn-sm hidden" title="Mở Bảng chứng cứ &amp; Dòng thời gian vụ án">📌 Vụ án</button>
       <div class="appearance-wrap">
         <button type="button" id="btnAppearance" class="btn btn-ghost btn-sm" title="Giao diện, Hiển thị, Lưu/Tải &amp; Phím tắt" aria-label="Mở tùy chọn giao diện và lưu trữ" aria-controls="appearancePopover" aria-haspopup="true" aria-expanded="false">🎨 Tùy chọn</button>
         <div id="appearancePopover" class="appearance-popover hidden" role="dialog" aria-label="Tùy chọn giao diện và lưu trữ">
+      <button id="pinRoom" aria-pressed="false">Ghim phòng</button>
+      <button id="soundToggle" aria-pressed="false">Bật âm thanh</button>
+          <div id="gameInfo"></div>
           <button id="cameraToggle" class="pop-focus-btn">Công cụ camera · C</button>
           <label>Kiểu thoại <select id="captionStyle"><option value="portrait">Chân dung</option><option value="subtitles">Phụ đề</option><option value="bubble">Bong bóng</option></select></label>
           <button id="resetLayout" class="pop-focus-btn">Đặt lại vị trí</button>
@@ -66,13 +95,15 @@
             <button type="button" id="btnExportMd" class="btn btn-ghost btn-sm hidden" title="Xuất biên bản ván đấu (.md)">📝 Xuất .md</button>
           </div>
           <div class="pop-divider"></div>
+      <button type="button" id="btnBackToLobby" class="btn btn-ghost btn-sm hidden">🔄 Ván mới</button>
+      <button type="button" id="btnTrustGraph" class="btn btn-ghost btn-sm hidden" title="Mở Sơ đồ Tin tưởng / Nghi ngờ (Phím tắt: T)">🕸️ Sơ đồ</button>
+      <button type="button" id="btnCaseTimeline" class="btn btn-ghost btn-sm hidden" title="Mở Bảng chứng cứ &amp; Dòng thời gian vụ án">📌 Vụ án</button>
           <div class="pop-shortcuts" aria-label="Phím tắt Quản trò">
             ⌨️ <strong>Space</strong> Tạm dừng · <strong>N</strong> Lượt tiếp · <strong>G</strong> Nhắn · <strong>T</strong> Sơ đồ · <strong>Esc</strong> Đóng
           </div>
         </div>
       </div>
       <button type="button" id="btnSettings" class="btn btn-ghost btn-sm">⚙️ Cài đặt</button>
-      <button type="button" id="btnBackToLobby" class="btn btn-ghost btn-sm hidden">🔄 Ván mới</button>
     </div>
   </header>
 
@@ -163,35 +194,6 @@
     <input type="checkbox" id="drawerChatToggle" class="drawer-toggle-input" aria-hidden="true" />
     <input type="checkbox" id="drawerGmToggle" class="drawer-toggle-input" aria-hidden="true" />
 
-    <div class="command-deck" aria-label="Điều khiển Quản trò">
-      <div class="command-actions">
-        <button type="button" id="deckPlay" class="btn btn-secondary">Chạy tự động</button>
-        <button type="button" id="deckNext" class="btn btn-secondary">Lượt tiếp</button>
-        <button type="button" id="deckPhase" class="btn btn-primary">Công bố luật</button>
-      </div>
-    <!-- DRAWER TRIGGERS DOCK -->
-    <div id="drawerDock" class="drawer-dock" role="toolbar" aria-label="Ngăn kéo giao diện">
-      <button type="button" id="btnDrawerPlayers" class="hud-drawer-btn" data-drawer-trigger="players" title="Mở / Thu gọn danh sách Người chơi" aria-controls="playersDrawer" aria-expanded="false">
-        <span>👥 Người chơi</span>
-        <span class="hud-count-pill">(<span id="aliveCount">10</span>/<span id="totalPlayersCount">10</span>)</span>
-      </button>
-      <button type="button" id="btnDrawerChat" class="hud-drawer-btn" data-drawer-trigger="chat" title="Mở / Thu gọn ngăn Hội thoại &amp; DM Ban Đêm" aria-controls="chatDrawer" aria-expanded="false">
-        <span>💬 Hội thoại</span>
-      </button>
-      <button type="button" id="btnDrawerGm" class="hud-drawer-btn" data-drawer-trigger="gm" title="Mở / Thu gọn ngăn Điều khiển Quản trò" aria-controls="gmDrawer" aria-expanded="false">
-        <span>🎛️ Quản trò</span>
-      </button>
-    </div>
-
-    </div>
-    <div class="deck-news">
-      <button id="deckNews" title="Xem toàn bộ dòng thời gian">Tin quan trọng ↗</button>
-      <div id="recentEvents"></div>
-      <button id="cameraBack" hidden>↶ Quay lại</button>
-      <button id="pinRoom" aria-pressed="false">Ghim phòng</button>
-      <button id="soundToggle" aria-pressed="false">Bật âm thanh</button>
-    </div>
-
     <!-- PRIMARY FULL-VIEWPORT PIXEL WORLD STAGE -->
     <section id="worldStage" class="world-stage" aria-label="Sân khấu bản đồ cơ sở 2.5D">
       <!-- FLOATING TOP PIXEL HUD -->
@@ -275,7 +277,7 @@
     <!-- DRAWER 1 (LEFT): 10-13 PLAYERS -->
     <aside id="playersDrawer" class="panel panel-left world-drawer drawer-left" data-drawer="players" aria-label="Danh sách người chơi">
       <div class="panel-header drawer-header">
-        <h2>👥 Người chơi</h2>
+        <h2>Người chơi</h2>
         <button type="button" class="icon-btn drawer-close-btn" title="Thu gọn danh sách Người chơi" aria-label="Thu gọn danh sách Người chơi">✕</button>
       </div>
       <div id="playersList" class="players-list"></div>
