@@ -1,6 +1,7 @@
 (function () {
   'use strict';
 
+  let lowGraphics = false;
   const LOGICAL_W = 480;
   const LOGICAL_H = 310;
   const WORLD_PAD = 160;
@@ -1106,6 +1107,12 @@
     const isHovered = opts.hoverPlayerId === actor.id;
     const isFollowed = camera.followEnabled && camera.lastFollowedActorId === actor.id;
 
+    const speech = recentSpeechByPlayer.get(actor.id);
+    const speaking = speech && speech.expiresAt > nowMs && phase !== 'NIGHT';
+    if (speaking && !lowGraphics) {
+      fillPx(ctx, x - 8, y - 2, 16, 5, 'rgba(255,205,108,.24)');
+      fillPx(ctx, x - 6, y + 3, 12, 1, '#ffda86');
+    }
     // 1. Ground shadow oval
     fillPx(ctx, x - 5, y - 1, 10, 3, 'rgba(0, 0, 0, 0.48)');
 
@@ -1208,7 +1215,8 @@
     const rightEyeX = x + 1 + eyeShift;
     const eyeY = hy + 4;
 
-    if (isSleeping || (phase === 'NIGHT' && !isTyping && !isMoving)) {
+    const blinking = (nowMs + actor.seed % 4200) % 4200 < 145;
+    if (blinking || isSleeping || (phase === 'NIGHT' && !isTyping && !isMoving)) {
       // Closed resting eyes during NIGHT unless actively scheming/typing
       fillPx(ctx, leftEyeX, eyeY + 1, 2, 1, '#090b10');
       fillPx(ctx, rightEyeX, eyeY + 1, 2, 1, '#090b10');
@@ -1229,6 +1237,9 @@
       fillPx(ctx, rightEyeX, eyeY, 1, 2, '#090b10');
     }
 
+    if (speaking && Math.floor(nowMs / 190) % 2) {
+      fillPx(ctx, x - 1 + eyeShift, hy + 7, 2, 1, '#78342d');
+    }
     if (pal.darkCircles) {
       fillPx(ctx, leftEyeX, eyeY + 2, 1, 1, '#64748b');
       fillPx(ctx, rightEyeX, eyeY + 2, 1, 1, '#64748b');
@@ -1377,6 +1388,35 @@
     } else if (sparkPhase === 4) {
       fillPx(ctx, gx + 26, gy + 3, 1, 2, '#e0f2fe');
       fillPx(ctx, gx + 24, gy + 2, 2, 1, '#38bdf8');
+    }
+  }
+
+  function drawFloorLight(ctx, phase, slot, clock) {
+    const daylight = phase === 'DAY' && slot !== 'EVENING';
+    for (const room of ROOM_LIST) {
+      const x = room.x + room.w / 2;
+      const y = room.y + room.h * .55;
+      const radius = room.w * .48;
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      glow.addColorStop(0, room.accent + (daylight ? '23' : '38'));
+      glow.addColorStop(1, room.accent + '00');
+      ctx.fillStyle = glow;
+      ctx.fillRect(room.x + 4, room.y + 19, room.w - 8, room.h - 23);
+      if (!daylight || room.id === 'GENERATOR') continue;
+      const angle = slot === 'AFTERNOON' ? -1 : 1;
+      const start = Math.round(x - 14 * angle);
+      for (let row = 0; row < 40; row++) {
+        const left = start + angle * Math.floor(row / 2);
+        const top = room.y + 19 + row * 2;
+        const light = 'rgba(255,224,160,' + (40 - row) / 310 + ')';
+        fillPx(ctx, left, top, 14, 2, light);
+        fillPx(ctx, left + 17, top, 5, 2, light);
+      }
+      for (let i = 0; i < 7; i++) {
+        const rise = Math.floor(clock / 150 + i * 23 + room.x) % 55;
+        const px = start + angle * Math.floor((55 - rise) / 4) + (i * 5) % 21;
+        fillPx(ctx, px, room.y + 74 - rise, 1, 1, 'rgba(255,241,184,.48)');
+      }
     }
   }
 
@@ -1662,6 +1702,7 @@
     const safeTop = 0;
     const safeBottom = 0;
 
+    if (lowGraphics) dpr = 1;
     const backingW = Math.max(1, Math.round(cssW * dpr));
     const backingH = Math.max(1, Math.round(cssH * dpr));
     if (canvas.width !== backingW) canvas.width = backingW;
@@ -2525,9 +2566,11 @@
   function renderFrame(nowMs) {
     if (!canvas || !ctx) return;
     const clock = typeof nowMs === 'number' ? nowMs : nowClock();
+    lowGraphics = document.body.classList.contains('low-graphics');
     const moving = Math.abs(camera.x - camera.targetX) + Math.abs(camera.y - camera.targetY) > 0.1 ||
       Math.abs(camera.zoom - camera.targetZoom) > 0.002 || [...actors.values()].some(actor => actor.isMoving);
-    if (lastFrameMs && clock - lastFrameMs < (moving ? 32 : 80)) {
+    const interval = lowGraphics ? (moving ? 50 : 125) : (moving ? 32 : 80);
+    if (lastFrameMs && clock - lastFrameMs < interval) {
       rafId = window.requestAnimationFrame(renderFrame);
       return;
     }
@@ -2572,6 +2615,7 @@
     if (worldCtx) {
       targetWorldCtx.translate(WORLD_PAD, WORLD_PAD);
     }
+    if (!lowGraphics) drawFloorLight(targetWorldCtx, phase, timeSlot, clock);
     drawAnimatedFurnitureFX(targetWorldCtx, clock, phase);
     if (crimeRoomId && ROOMS[crimeRoomId]) {
       drawCrimeSceneMarker(targetWorldCtx, ROOMS[crimeRoomId], clock);

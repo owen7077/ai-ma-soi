@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
-  <title>AI Ma Sói v5.2 — Pixel World</title>
+  <title>AI Ma Sói v6.0 — Pixel World</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="ui-compact.css" />
 </head>
@@ -15,7 +15,7 @@
       <div class="brand">
         <span class="brand-logo">🐺</span>
         <div>
-          <div class="brand-title">AI Ma Sói <span class="version-tag">v5.2</span></div>
+          <div class="brand-title">AI Ma Sói <span class="version-tag">v6.0</span></div>
           <div class="brand-sub">Pixel World · 2.5D Facility · Quản Trò</div>
         </div>
       </div>
@@ -67,6 +67,7 @@
           <div id="gameInfo"></div>
           <button id="cameraToggle" class="pop-focus-btn">Công cụ camera · C</button>
           <button id="openAudience" class="btn btn-ghost btn-sm">Mở cửa sổ khán giả · OBS</button>
+          <label><input id="lowGraphics" type="checkbox"> Đồ họa nhẹ · giảm tải GPU</label>
           <label>Kiểu thoại <select id="captionStyle"><option value="portrait">Chân dung</option><option value="subtitles">Phụ đề</option><option value="bubble">Bong bóng</option></select></label>
           <button id="resetLayout" class="pop-focus-btn">Đặt lại vị trí</button>
           <div class="pop-section-label">Chủ đề màu (Theme)</div>
@@ -261,7 +262,7 @@
           <span id="typingText">AI đang suy nghĩ...</span>
         </div>
 
-        <div class="map-hud-dock-row">
+        <div id="viewDock" class="map-hud-dock-row">
           <!-- MINI LIVE STAGE (clickable avatars) -->
           <div id="miniStage" class="mini-stage hidden"></div>
 
@@ -479,7 +480,7 @@
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-card modal-wide">
       <div class="modal-header">
-        <h2>⚙️ Cài đặt AI &amp; Hệ thống (v5.2 — Pixel World)</h2>
+        <h2>⚙️ Cài đặt AI &amp; Hệ thống (v6.0 — Pixel World)</h2>
         <button class="icon-btn" data-close-modal="settingsModal">✕</button>
       </div>
       <div class="modal-body">
@@ -553,7 +554,7 @@
         </div>
 
         <div id="cfgDemoNotice" class="info-banner hidden">
-          Chế độ Demo Offline v5.2 — Pixel World giả lập đầy đủ (10–13 AI · 6 phòng chạy song song · 7 vai trò · Hiện trường vụ án · Suy sụp/Thức tỉnh · Thợ săn · Tiên tri) mà không tốn API.
+          Chế độ Demo Offline v6.0 — Pixel World giả lập đầy đủ (10–13 AI · 6 phòng chạy song song · 7 vai trò · Hiện trường vụ án · Suy sụp/Thức tỉnh · Thợ săn · Tiên tri) mà không tốn API.
         </div>
 
         <div class="form-group">

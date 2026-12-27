@@ -1,5 +1,11 @@
 'use strict';
 
+function syncQuality() {
+  document.body.classList.toggle('low-graphics', localStorage.lowGraphics === 'true');
+}
+window.addEventListener('storage', syncQuality);
+syncQuality();
+
 const subtitle = document.querySelector('output');
 let lastId;
 let timer;

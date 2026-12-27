@@ -22,6 +22,13 @@
     document.body.dataset.captions = localStorage.captionStyle = style.value;
   };
   style.onchange();
+  const quality = byId('lowGraphics');
+  quality.checked = localStorage.lowGraphics === 'true';
+  quality.onchange = () => {
+    localStorage.lowGraphics = String(quality.checked);
+    document.body.classList.toggle('low-graphics', quality.checked);
+  };
+  quality.onchange();
 
   function place(panel, x, y) {
     const bounds = stage.getBoundingClientRect();
@@ -31,7 +38,7 @@
     panel.classList.add('moved');
   }
 
-  for (const panel of [caption, camera]) {
+  for (const panel of [caption, camera, byId("viewDock")]) {
     const handle = panel.querySelector('.compact-dialogue-heading') || panel;
     handle.classList.add('grip');
     handle.addEventListener('pointerdown', event => {
@@ -58,7 +65,7 @@
     resize.observe(panel);
   }
   byId('resetLayout').onclick = () => {
-    for (const panel of [caption, camera]) {
+    for (const panel of [caption, camera, byId("viewDock")]) {
       localStorage.removeItem(panel.id);
       panel.classList.remove('moved');
       panel.style.left = panel.style.top = '';
