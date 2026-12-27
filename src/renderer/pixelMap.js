@@ -1658,24 +1658,9 @@
       dpr = 1;
     }
 
-    let safeTop = 0;
-    let safeBottom = 0;
-    if (rect && rect.height >= 240 && typeof document !== 'undefined' && typeof document.getElementById === 'function') {
-      const topHud = document.getElementById('mapHudTop');
-      const botHud = document.getElementById('mapHudBottom');
-      if (topHud && typeof topHud.getBoundingClientRect === 'function') {
-        const tr = topHud.getBoundingClientRect();
-        if (tr.height > 0 && tr.bottom > rect.top && tr.top < rect.top + cssH * 0.35) {
-          safeTop = clamp(tr.bottom - rect.top, 0, cssH * 0.24);
-        }
-      }
-      if (botHud && typeof botHud.getBoundingClientRect === 'function') {
-        const br = botHud.getBoundingClientRect();
-        if (br.height > 0 && br.top < rect.bottom && br.bottom > rect.bottom - cssH * 0.35) {
-          safeBottom = clamp(rect.bottom - br.top, 0, cssH * 0.26);
-        }
-      }
-    }
+    // Keep the camera framing independent of transient captions and typing.
+    const safeTop = 0;
+    const safeBottom = 0;
 
     const backingW = Math.max(1, Math.round(cssW * dpr));
     const backingH = Math.max(1, Math.round(cssH * dpr));

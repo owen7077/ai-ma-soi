@@ -36,6 +36,9 @@
       <div class="appearance-wrap">
         <button type="button" id="btnAppearance" class="btn btn-ghost btn-sm" title="Giao diện, Hiển thị, Lưu/Tải &amp; Phím tắt" aria-label="Mở tùy chọn giao diện và lưu trữ" aria-controls="appearancePopover" aria-haspopup="true" aria-expanded="false">🎨 Tùy chọn</button>
         <div id="appearancePopover" class="appearance-popover hidden" role="dialog" aria-label="Tùy chọn giao diện và lưu trữ">
+          <button id="cameraToggle" class="pop-focus-btn">Công cụ camera · C</button>
+          <label>Kiểu thoại <select id="captionStyle"><option value="portrait">Chân dung</option><option value="subtitles">Phụ đề</option><option value="bubble">Bong bóng</option></select></label>
+          <button id="resetLayout" class="pop-focus-btn">Đặt lại vị trí</button>
           <div class="pop-section-label">Chủ đề màu (Theme)</div>
           <div class="pop-btn-row">
             <button type="button" class="pop-opt-btn" data-set-theme="noir">🌑 Noir</button>
@@ -222,7 +225,7 @@
       <div id="mapStageViewport" class="map-stage-viewport">
         <div id="facilityMapView" class="facility-map-wrap map-primary-stage">
           <canvas id="pixelMapCanvas" width="480" height="310"></canvas>
-          <div id="mapCameraControls" class="map-camera-controls" role="toolbar" aria-label="Điều khiển camera bản đồ">
+          <div id="mapCameraControls" hidden class="map-camera-controls" role="toolbar" aria-label="Điều khiển camera bản đồ">
             <button type="button" id="btnMapZoomIn" class="map-cam-btn" data-map-action="zoom-in" title="Phóng to bản đồ (+)">➕</button>
             <button type="button" id="btnMapZoomOut" class="map-cam-btn" data-map-action="zoom-out" title="Thu nhỏ bản đồ (-)">➖</button>
             <button type="button" id="btnMapResetCam" class="map-cam-btn" data-map-action="reset" title="Đặt lại góc nhìn toàn cảnh">🎯 Toàn cảnh</button>
@@ -879,6 +882,7 @@
   <script src="pixelMap.js"></script>
   <script src="dialogue.js"></script>
   <script src="sound.js"></script>
+  <script src="stage.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
