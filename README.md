@@ -1,6 +1,15 @@
-# AI Ma Sói v6.0.1 — Pixel World
+# AI Ma Sói v6.5 — Shader & Architectural Edition
 
-Ứng dụng desktop Windows (`.exe`) mô phỏng ván **Ma Sói tâm lý sinh tử trong Khu Cách Ly 6 Phòng cho 10–13 AI** với đồ họa **2.5D Pixel Art phong cách Stardew Valley** và mô phỏng **hội thoại song song thời gian thực** dưới sự điều phối của bạn trong vai **Quản trò (Kẻ tổ chức trò chơi)**.
+Ứng dụng desktop Windows (`.exe`) mô phỏng ván **Ma Sói tâm lý sinh tử trong Khu Cách Ly Đa Phòng cho 10–13 AI** với đồ họa **2.5D Pixel Art kết hợp WebGL Shader ánh sáng thời gian thực** và mô phỏng **hội thoại song song** dưới sự điều phối của bạn trong vai **Quản trò**.
+
+## Bản phát hành v6.5 — Đồ họa Shader, Main Menu & Kiến trúc Bản đồ mới
+
+Tải **AI-Ma-Soi-v6.5.0-Portable.exe** trong Assets để chơi trên Windows x64. Bản cập nhật này tập trung hoàn toàn vào nâng cấp đồ họa và kiến trúc bản đồ:
+
+- **🎬 Main Menu (Màn hình mở đầu) với WebGL Volumetric Shader:** nền động thời gian thực (ánh trăng, giếng trời, tia sáng god-rays, sương mù FBM, hạt bụi sáng phản hồi theo chuột) cùng các nút **Bắt đầu chơi (Play)**, **Tiếp tục (Resume)** khi có ván tự lưu/đang chạy, **Tải ván (.json)**, **Bảng vàng**, **Cài đặt AI**, **Khán giả (OBS)** và chuyển nhanh chế độ Shader.
+- **🛏️ Xây lại Bản đồ (`580 × 400`) & 13 Phòng Ngủ Riêng (`P.01` – `P.13`):** mỗi người chơi từ ghế `#1` đến `#13` có buồng ngủ riêng biệt có tường ngăn, ngưỡng cửa gỗ, sàn gỗ, thảm, giường đơn, tủ đầu giường, đèn ngủ và cửa sổ riêng; ban đêm nhân vật đi qua hành lang vào đúng phòng ngủ riêng của mình.
+- **🪟 Cửa sổ trời (5 Skylights) & Cửa sổ tường (10 Exterior Windows + 13 Cabin Windows):** khung sắt giếng trời phía trên nhân vật, chiếu luồng nắng/ánh trăng nghiêng theo khung giờ kèm bóng khung sắt và hạt bụi lơ lửng.
+- **🌗 Đổ bóng 2.5D đa lớp & WebGL Post-Process Lighting Shader:** bóng đổ công trình/nhân vật xoay hướng theo Sáng → Trưa → Chiều → Tối → Đêm; GPU shader tái tạo normal 2.5D trên từng viên gạch/đồ vật, cộng hưởng tới 16 nguồn sáng động, bloom dịu và tự động hạ về 2D nhẹ khi bật **Đồ họa nhẹ**.
 
 ## Bản phát hành v6.0
 
@@ -51,7 +60,7 @@ Các luật chơi, vai trò, persona, song song phòng và hệ thống bằng c
 
 ## Cách chạy & Đóng gói
 
-- Chạy bản đóng gói: `dist\AI-Ma-Soi-v6.0.1-Portable.exe`
+- Chạy bản đóng gói: `dist\AI-Ma-Soi-v6.5.0-Portable.exe`
 - Chạy từ mã nguồn: `npm start`
 - Chạy test tự động: `npm test`
 - Đóng gói lại `.exe`: `npm run build:exe`

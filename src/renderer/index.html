@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
-  <title>AI Ma Sói v6.0.1 — Pixel World</title>
+  <title>AI Ma Sói v6.5 — Shader &amp; Architectural Edition</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="ui-compact.css" />
 </head>
@@ -15,8 +15,8 @@
       <div class="brand">
         <span class="brand-logo">🐺</span>
         <div>
-          <div class="brand-title">AI Ma Sói <span class="version-tag">v6.0.1</span></div>
-          <div class="brand-sub">Pixel World · 2.5D Facility · Quản Trò</div>
+          <div class="brand-title">AI Ma Sói <span class="version-tag">v6.5</span></div>
+          <div class="brand-sub">2.5D Shader World · Private Suites · Quản Trò</div>
         </div>
       </div>
       <div id="phaseBadge" class="phase-badge phase-lobby">🏠 LOBBY</div>
@@ -98,6 +98,7 @@
           </div>
           <div class="pop-divider"></div>
       <button type="button" id="btnBackToLobby" class="btn btn-ghost btn-sm hidden">🔄 Ván mới</button>
+      <button type="button" id="btnBackToMenu" data-open-main-menu="true" class="btn btn-ghost btn-sm">🏠 Menu chính</button>
       <button type="button" id="btnTrustGraph" class="btn btn-ghost btn-sm hidden" title="Mở Sơ đồ Tin tưởng / Nghi ngờ (Phím tắt: T)">🕸️ Sơ đồ</button>
       <button type="button" id="btnCaseTimeline" class="btn btn-ghost btn-sm hidden" title="Mở Bảng chứng cứ &amp; Dòng thời gian vụ án">📌 Vụ án</button>
           <div class="pop-shortcuts" aria-label="Phím tắt Quản trò">
@@ -138,6 +139,52 @@
   <!-- ERROR TOAST -->
   <div id="toast" class="toast hidden"></div>
 
+  <!-- VIEW 0: CINEMATIC WEBGL SHADER MAIN MENU (v6.5) -->
+  <section id="mainMenuView" class="main-menu-view" aria-label="Màn hình chính AI Ma Sói">
+    <canvas id="mainMenuCanvas" class="main-menu-canvas" aria-hidden="true"></canvas>
+    <div class="main-menu-vignette" aria-hidden="true"></div>
+
+    <div class="main-menu-shell">
+      <div class="main-menu-hero">
+        <div class="main-menu-badge">🐺 KHU CƠ SỞ KÍN · EDITION v6.5</div>
+        <h1 class="main-menu-title">AI MA SÓI</h1>
+        <p class="main-menu-subtitle">
+          Mô phỏng sinh tử đa phòng 2.5D với ánh sáng WebGL Shader, giếng trời, bóng đổ theo giờ và 13 phòng ngủ riêng biệt.
+        </p>
+      </div>
+
+      <nav class="main-menu-actions" aria-label="Menu điều hướng chính">
+        <button type="button" id="btnMenuResume" class="menu-cta-btn menu-cta-resume hidden">
+          <span class="menu-cta-icon">⏯</span>
+          <span class="menu-cta-copy">
+            <strong>Tiếp tục (Resume)</strong>
+            <small id="menuResumeSub">Quay lại ván đấu đang dở</small>
+          </span>
+        </button>
+
+        <button type="button" id="btnMenuPlay" class="menu-cta-btn menu-cta-primary">
+          <span class="menu-cta-icon">▶</span>
+          <span class="menu-cta-copy">
+            <strong id="menuPlayLabel">Bắt đầu chơi (Play)</strong>
+            <small>Thiết lập 10–13 AI &amp; bước vào Phòng Sảnh</small>
+          </span>
+        </button>
+
+        <div class="menu-secondary-grid">
+          <button type="button" id="btnMenuLoad" class="menu-sec-btn">📂 Tải ván (.json)</button>
+          <button type="button" id="btnMenuHof" class="menu-sec-btn">🏆 Bảng vàng</button>
+          <button type="button" id="btnMenuSettings" class="menu-sec-btn">⚙️ Cài đặt AI</button>
+          <button type="button" id="btnMenuAudience" class="menu-sec-btn">📺 Khán giả (OBS)</button>
+        </div>
+      </nav>
+
+      <footer class="main-menu-footer">
+        <button type="button" id="btnMenuShaderToggle" class="menu-shader-pill" aria-pressed="true">✨ Đồ họa Shader: Siêu cao (WebGL)</button>
+        <span class="menu-version-note">v6.5 · Dynamic Skylights, Shadows &amp; Private Bedrooms</span>
+      </footer>
+    </div>
+  </section>
+
   <!-- VIEW 1: LOBBY / QUICK SETUP -->
   <main id="lobbyView" class="lobby-view">
     <div class="lobby-card">
@@ -147,6 +194,7 @@
           <p class="muted">Thiết lập ván Ma Sói cho <strong id="lobbyCountTitle">10</strong> nhân vật AI.</p>
         </div>
         <div class="lobby-actions">
+          <button type="button" data-open-main-menu="true" class="btn btn-ghost" title="Quay về Màn hình chính">🏠 Menu</button>
           <button id="btnLoadSurvivors" class="btn btn-secondary hidden" title="Giữ lại những người sống sót từ mùa trước">🏅 Nhập Cựu binh mùa trước</button>
           <select id="lobbyPlayerCount" class="lobby-count-select" title="Chọn số lượng người chơi (10–13 AI)">
             <option value="10" selected>👥 10 người</option>
@@ -228,7 +276,7 @@
       <!-- PRIMARY INTERACTIVE 2.5D PIXEL FACILITY MAP VIEWPORT -->
       <div id="mapStageViewport" class="map-stage-viewport">
         <div id="facilityMapView" class="facility-map-wrap map-primary-stage">
-          <canvas id="pixelMapCanvas" width="480" height="310"></canvas>
+          <canvas id="pixelMapCanvas" width="580" height="400"></canvas>
           <div id="mapCameraControls" hidden class="map-camera-controls" role="toolbar" aria-label="Điều khiển camera bản đồ">
             <button type="button" id="btnMapZoomIn" class="map-cam-btn" data-map-action="zoom-in" title="Phóng to bản đồ (+)">➕</button>
             <button type="button" id="btnMapZoomOut" class="map-cam-btn" data-map-action="zoom-out" title="Thu nhỏ bản đồ (-)">➖</button>
@@ -480,7 +528,7 @@
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-card modal-wide">
       <div class="modal-header">
-        <h2>⚙️ Cài đặt AI &amp; Hệ thống (v6.0.1 — Pixel World)</h2>
+        <h2>⚙️ Cài đặt AI &amp; Hệ thống (v6.5 — Shader Edition)</h2>
         <button class="icon-btn" data-close-modal="settingsModal">✕</button>
       </div>
       <div class="modal-body">
@@ -554,7 +602,7 @@
         </div>
 
         <div id="cfgDemoNotice" class="info-banner hidden">
-          Chế độ Demo Offline v6.0.1 — Pixel World giả lập đầy đủ (10–13 AI · 6 phòng chạy song song · 7 vai trò · Hiện trường vụ án · Suy sụp/Thức tỉnh · Thợ săn · Tiên tri) mà không tốn API.
+          Chế độ Demo Offline v6.5 — Shader &amp; Architectural Edition giả lập đầy đủ (10–13 AI · 6 phòng chạy song song · 13 phòng ngủ riêng · 7 vai trò · Hiện trường vụ án) mà không tốn API.
         </div>
 
         <div class="form-group">
@@ -884,6 +932,7 @@
 
   <script src="avatars.js"></script>
   <script src="pixelMap.js"></script>
+  <script src="mainMenu.js"></script>
   <script src="dialogue.js"></script>
   <script src="sound.js"></script>
   <script src="stage.js"></script>

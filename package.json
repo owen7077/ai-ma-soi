@@ -1,11 +1,11 @@
 {
   "name": "ai-ma-soi",
-  "version": "6.0.1",
-  "description": "AI Ma Sói v6.0.1 — Pixel World",
+  "version": "6.5.0",
+  "description": "AI Ma Sói v6.5 — Shader & Architectural Edition",
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node tests/engine.test.js && node tests/dialogue.test.js && node tests/publicView.test.js",
+    "test": "node tests/engine.test.js && node tests/dialogue.test.js && node tests/publicView.test.js && node tests/graphicsMap.test.js",
     "build:exe": "electron-builder --win portable --x64",
     "build:dir": "electron-builder --win --x64 --dir"
   },
@@ -32,7 +32,7 @@
       ]
     },
     "portable": {
-      "artifactName": "AI-Ma-Soi-v6.0.1-Portable.exe"
+      "artifactName": "AI-Ma-Soi-v6.5.0-Portable.exe"
     }
   },
   "devDependencies": {

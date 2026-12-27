@@ -443,3 +443,257 @@ body.playing.hide-ui #gameView { grid-template-columns: 1fr 0; }
 #appearancePopover > * { flex-shrink: 0; }
 /* Leave the lower edge free for multi-page dialogue at 1100 × 720. */
 #worldStage #mapCameraControls:not(.moved) { top: 100px; bottom: auto; }
+
+/* =========================================================================
+   v6.5 CINEMATIC WEBGL SHADER MAIN MENU
+   ========================================================================= */
+body.on-main-menu .topbar,
+body.on-main-menu #lobbyView,
+body.on-main-menu #gameView,
+body.on-main-menu #cctvHud,
+body.on-main-menu #cctvScanlines {
+  display: none !important;
+}
+
+.main-menu-view {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+  background: #050811;
+  color: #f8fafc;
+}
+
+.main-menu-view.hidden {
+  display: none !important;
+}
+
+.main-menu-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.main-menu-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 64% 26%, rgba(56, 189, 248, 0.08), transparent 46%),
+    radial-gradient(circle at 50% 50%, rgba(5, 8, 17, 0.14), rgba(3, 5, 12, 0.78) 92%);
+}
+
+.main-menu-shell {
+  position: relative;
+  z-index: 2;
+  width: min(500px, 94vw);
+  padding: 32px 30px 24px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(12, 19, 34, 0.80), rgba(7, 11, 21, 0.90));
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-top: 1px solid rgba(186, 230, 253, 0.38);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.72),
+    0 0 48px rgba(56, 189, 248, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  animation: menuFloatIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes menuFloatIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.main-menu-hero {
+  text-align: center;
+}
+
+.main-menu-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  text-transform: uppercase;
+}
+
+.main-menu-title {
+  margin: 12px 0 8px;
+  font-size: clamp(34px, 5vw, 50px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  background: linear-gradient(180deg, #ffffff 15%, #bae6fd 65%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 8px 28px rgba(56, 189, 248, 0.22);
+}
+
+.main-menu-subtitle {
+  margin: 0 auto;
+  max-width: 410px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.main-menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-cta-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  color: #f8fafc;
+  transition: transform 0.15s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.menu-cta-btn.hidden {
+  display: none !important;
+}
+
+.menu-cta-primary {
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.92), rgba(30, 64, 175, 0.88));
+  border: 1px solid rgba(125, 211, 252, 0.65);
+  box-shadow: 0 10px 26px rgba(14, 116, 144, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.menu-cta-primary:hover {
+  transform: translateY(-1.5px);
+  border-color: #bae6fd;
+  box-shadow: 0 14px 32px rgba(56, 189, 248, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.menu-cta-resume {
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.92), rgba(153, 27, 27, 0.88));
+  border: 1px solid rgba(253, 224, 71, 0.62);
+  box-shadow: 0 10px 26px rgba(180, 83, 9, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+}
+
+.menu-cta-resume:hover {
+  transform: translateY(-1.5px);
+  border-color: #fef08a;
+  box-shadow: 0 14px 32px rgba(245, 158, 11, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+.menu-cta-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  background: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.menu-cta-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.menu-cta-copy strong {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.menu-cta-copy small {
+  font-size: 11.5px;
+  color: rgba(241, 245, 249, 0.82);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-secondary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.menu-sec-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.menu-sec-btn:hover {
+  background: rgba(30, 41, 59, 0.90);
+  border-color: rgba(125, 211, 252, 0.55);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.main-menu-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.menu-shader-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #bae6fd;
+  background: rgba(8, 47, 73, 0.65);
+  border: 1px solid rgba(56, 189, 248, 0.40);
+  cursor: pointer;
+}
+
+.menu-shader-pill:hover {
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
+.menu-version-note {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.modal-backdrop {
+  z-index: 300;
+}
+
+.toast {
+  z-index: 340;
+}

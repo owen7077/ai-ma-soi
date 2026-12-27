@@ -3867,7 +3867,7 @@ body[data-theme="slate"] .facility-map-wrap {
   width: 100%;
   max-width: 760px;
   height: auto;
-  aspect-ratio: 480 / 310;
+  aspect-ratio: 580 / 400;
   display: block;
   background-color: #07090f;
   border: 2px solid rgba(56, 189, 248, 0.42);

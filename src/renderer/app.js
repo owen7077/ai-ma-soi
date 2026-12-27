@@ -795,7 +795,7 @@
 
   function updateProviderPill() {
     if (config.provider === 'demo') {
-      els.providerPillText.textContent = 'Demo Offline v5.1';
+      els.providerPillText.textContent = 'Demo Offline v6.5';
       els.providerPill.classList.remove('warn');
       return;
     }
@@ -2563,7 +2563,7 @@
     }
     els.settingsModal.classList.add('hidden');
     updateProviderPill();
-    showToast('Đã lưu cài đặt AI v5.1!', true);
+    showToast('Đã lưu cài đặt AI v6.5!', true);
   });
 
   // #6 Spotlight Stage click-to-dismiss
@@ -2902,6 +2902,9 @@
     }
     try {
       const metaInfo = await window.api.getAutoSaveMeta();
+      if (window.MainMenu) {
+        window.MainMenu.syncResumeState({ activePhase: state.phase, dayNumber: state.dayNumber, autoSaveMeta: metaInfo });
+      }
       if (!metaInfo) {
         els.autoSaveBanner.classList.add('hidden');
         return;
@@ -2939,6 +2942,7 @@
           if (state.phase === 'NIGHT') setDrawerOpen('chat', true);
         }
         renderAll();
+        if (window.MainMenu) window.MainMenu.close();
         showToast('Đã khôi phục ván đấu dang dở!', true);
       } else {
         showToast((res && res.message) || 'Không thể khôi phục ván đấu.');
@@ -3303,6 +3307,7 @@
         if (state.phase === 'NIGHT') setDrawerOpen('chat', true);
       }
       renderAll();
+      if (window.MainMenu) window.MainMenu.close();
       showToast('Đã tải lại ván đấu thành công!', true);
     } else if (!res.canceled && res.message) {
       showToast(res.message);
@@ -3865,5 +3870,24 @@
   syncAllDrawers();
   applyAppearance();
   renderAll();
+  if (window.MainMenu) {
+    window.MainMenu.mount({
+      onPlayNew: () => {
+        if (state.phase !== 'LOBBY') {
+          backToLobby();
+        }
+      },
+      onResumeAutoSave: () => {
+        if (els.btnResumeAutoSave) els.btnResumeAutoSave.click();
+      },
+      onOpenMenu: () => {
+        if (state.phase !== 'LOBBY') {
+          window.MainMenu.syncResumeState({ activePhase: state.phase, dayNumber: state.dayNumber, autoSaveMeta: null });
+        } else {
+          refreshAutoSaveBanner();
+        }
+      }
+    });
+  }
   refreshAutoSaveBanner();
 })();

@@ -2,192 +2,242 @@
   'use strict';
 
   let lowGraphics = false;
-  const LOGICAL_W = 480;
-  const LOGICAL_H = 310;
-  const WORLD_PAD = 160;
+  const LOGICAL_W = 580;
+  const LOGICAL_H = 400;
+  const WORLD_PAD = 180;
   const BUFFER_W = LOGICAL_W + WORLD_PAD * 2;
   const BUFFER_H = LOGICAL_H + WORLD_PAD * 2;
 
-  const DEFAULT_CAM_X = LOGICAL_W * 0.5; // 240
-  const DEFAULT_CAM_Y = LOGICAL_H * 0.5; // 155
-  const MIN_ZOOM = 0.85;
-  const MAX_ZOOM = 2.75;
+  const DEFAULT_CAM_X = LOGICAL_W * 0.5; // 290
+  const DEFAULT_CAM_Y = LOGICAL_H * 0.5; // 200
+  const MIN_ZOOM = 0.82;
+  const MAX_ZOOM = 2.85;
   const ROOM_FOCUS_ZOOM = 1.72;
-  const FOLLOW_SPEAKER_ZOOM = 1.82;
+  const FOLLOW_SPEAKER_ZOOM = 1.84;
   const DRAG_THRESHOLD_PX = 5;
 
   // =========================================================================
-  // 2.5D FACILITY ROOM DEFINITIONS (480 x 310 logical pixel space)
+  // v6.5 ARCHITECTURAL FACILITY ROOMS + 13 PRIVATE WALLED BEDROOM CABINS
   // =========================================================================
   const ROOMS = {
     MEDBAY: {
       id: 'MEDBAY',
       name: 'Phòng Y tế',
       shortLabel: 'Y TẾ',
-      x: 10,
-      y: 12,
-      w: 128,
-      h: 122,
+      x: 62,
+      y: 46,
+      w: 126,
+      h: 116,
       accent: '#10b981',
       wallTop: '#334155',
-      wallFace: '#1e3a40',
-      wallFaceHi: '#284d54',
-      wallTrim: '#0f766e',
+      wallFace: '#1d3940',
+      wallFaceHi: '#274d56',
+      wallTrim: '#0d9488',
       doors: {
         north: [],
-        south: [[64, 84]],
-        west: [],
-        east: [[62, 80]]
+        south: [[114, 136]],
+        west: [[62, 75], [100, 113], [138, 151]],
+        east: [[92, 112]]
       },
       slots: [
-        [36, 82], [68, 78], [100, 80], [116, 100],
-        [32, 108], [62, 106], [92, 110], [50, 120],
-        [84, 62], [82, 94], [24, 94], [112, 118], [116, 66]
+        [90, 96], [124, 92], [158, 96], [170, 118],
+        [86, 124], [118, 122], [148, 126], [104, 142],
+        [138, 78], [136, 110], [78, 110], [164, 142], [168, 82]
       ],
       nightSlots: [
-        [36, 98], [74, 98], [112, 98], [52, 120], [96, 120]
+        [33, 72], [33, 110], [33, 148]
       ]
     },
     CAFETERIA: {
       id: 'CAFETERIA',
       name: 'Nhà Ăn',
       shortLabel: 'NHÀ ĂN',
-      x: 160,
-      y: 12,
-      w: 160,
-      h: 102,
+      x: 212,
+      y: 50,
+      w: 156,
+      h: 108,
       accent: '#f59e0b',
-      wallTop: '#3b3342',
+      wallTop: '#3d3445',
       wallFace: '#3b2621',
-      wallFaceHi: '#4d322b',
-      wallTrim: '#92400e',
+      wallFaceHi: '#4f332c',
+      wallTrim: '#b45309',
       doors: {
-        north: [],
-        south: [[230, 250]],
-        west: [[62, 80]],
-        east: [[62, 80]]
+        north: [[231, 245], [283, 297], [335, 349]],
+        south: [[278, 302]],
+        west: [[92, 112]],
+        east: [[92, 112]]
       },
       slots: [
-        [240, 68], [188, 56], [214, 56], [266, 56], [292, 56],
-        [186, 90], [214, 92], [240, 96], [266, 92], [294, 90],
-        [172, 76], [308, 76], [240, 52]
+        [290, 106], [238, 92], [264, 92], [316, 92], [342, 92],
+        [236, 128], [264, 130], [290, 134], [316, 130], [344, 128],
+        [224, 112], [356, 112], [290, 86]
       ],
       nightSlots: [
-        [188, 96], [214, 96], [268, 96], [294, 96], [240, 88]
+        [238, 34], [290, 34], [342, 34]
       ]
     },
     STORAGE: {
       id: 'STORAGE',
       name: 'Kho Tiếp tế',
       shortLabel: 'KHO',
-      x: 342,
-      y: 12,
-      w: 128,
-      h: 122,
+      x: 392,
+      y: 46,
+      w: 126,
+      h: 116,
       accent: '#f97316',
-      wallTop: '#3f342c',
+      wallTop: '#42362d',
       wallFace: '#36271d',
-      wallFaceHi: '#473326',
-      wallTrim: '#78350f',
+      wallFaceHi: '#4a3527',
+      wallTrim: '#9a3412',
       doors: {
         north: [],
-        south: [[396, 416]],
-        west: [[62, 80]],
-        east: []
+        south: [[444, 466]],
+        west: [[92, 112]],
+        east: [[62, 75], [100, 113], [138, 151]]
       },
       slots: [
-        [374, 80], [406, 76], [436, 82], [362, 104],
-        [392, 102], [422, 104], [448, 108], [380, 118],
-        [418, 60], [432, 118], [358, 86], [452, 88], [406, 118]
+        [422, 96], [454, 92], [486, 98], [412, 122],
+        [442, 120], [472, 122], [498, 126], [428, 142],
+        [466, 78], [482, 142], [408, 104], [500, 104], [456, 142]
       ],
       nightSlots: [
-        [368, 96], [404, 96], [438, 96], [382, 118], [424, 118]
+        [547, 72], [547, 110], [547, 148]
       ]
     },
     HALL: {
       id: 'HALL',
       name: 'Phòng Sảnh',
       shortLabel: 'SẢNH CHÍNH',
-      x: 158,
-      y: 134,
-      w: 164,
-      h: 164,
+      x: 204,
+      y: 186,
+      w: 172,
+      h: 182,
       accent: '#38bdf8',
-      wallTop: '#3b3345',
-      wallFace: '#2c1824',
-      wallFaceHi: '#3d2132',
-      wallTrim: '#991b1b',
+      wallTop: '#3e354b',
+      wallFace: '#2d1826',
+      wallFaceHi: '#402235',
+      wallTrim: '#b91c1c',
       doors: {
-        north: [[228, 252]],
+        north: [[278, 302]],
         south: [],
-        west: [[154, 170], [230, 248]],
-        east: [[154, 170], [230, 248]]
+        west: [[204, 222], [294, 314]],
+        east: [[204, 222], [294, 314]]
       },
       slots: [
-        [204, 194], [240, 188], [276, 194],
-        [180, 216], [300, 216],
-        [178, 242], [302, 242],
-        [198, 264], [226, 272], [254, 272], [282, 264],
-        [184, 174], [296, 174]
+        [252, 250], [290, 242], [328, 250],
+        [228, 276], [352, 276],
+        [226, 306], [354, 306],
+        [248, 330], [276, 340], [304, 340], [332, 330],
+        [232, 226], [348, 226]
       ]
     },
     ARCHIVE: {
       id: 'ARCHIVE',
       name: 'Phòng Lưu trữ',
       shortLabel: 'LƯU TRỮ',
-      x: 10,
-      y: 174,
-      w: 128,
-      h: 124,
+      x: 62,
+      y: 224,
+      w: 126,
+      h: 132,
       accent: '#a855f7',
-      wallTop: '#382e42',
-      wallFace: '#291e30',
-      wallFaceHi: '#382942',
-      wallTrim: '#6b21a8',
+      wallTop: '#3b3048',
+      wallFace: '#291e32',
+      wallFaceHi: '#3a2a47',
+      wallTrim: '#7e22ce',
       doors: {
-        north: [[64, 84]],
+        north: [[114, 136]],
         south: [],
-        west: [],
-        east: [[230, 248]]
+        west: [[254, 269], [310, 325]],
+        east: [[294, 314]]
       },
       slots: [
-        [78, 220], [108, 220], [66, 244], [96, 244],
-        [120, 242], [32, 260], [62, 268], [92, 268],
-        [118, 270], [46, 284], [78, 284], [108, 284], [64, 206]
+        [124, 274], [156, 274], [112, 298], [144, 298],
+        [168, 296], [84, 316], [114, 324], [144, 324],
+        [168, 326], [96, 340], [126, 340], [156, 340], [112, 258]
       ],
       nightSlots: [
-        [80, 228], [112, 228], [46, 266], [82, 266], [114, 266]
+        [33, 266], [33, 322]
       ]
     },
     GENERATOR: {
       id: 'GENERATOR',
       name: 'Phòng Máy phát',
       shortLabel: 'MÁY PHÁT',
-      x: 342,
-      y: 174,
-      w: 128,
-      h: 124,
+      x: 392,
+      y: 224,
+      w: 126,
+      h: 132,
       accent: '#eab308',
-      wallTop: '#333b48',
+      wallTop: '#353e4d',
       wallFace: '#1e2633',
-      wallFaceHi: '#2a3547',
+      wallFaceHi: '#2b374a',
       wallTrim: '#ca8a04',
       doors: {
-        north: [[396, 416]],
+        north: [[444, 466]],
         south: [],
-        west: [[230, 248]],
-        east: []
+        west: [[294, 314]],
+        east: [[254, 269], [310, 325]]
       },
       slots: [
-        [366, 218], [390, 224], [362, 244], [388, 252],
-        [416, 264], [444, 264], [364, 274], [394, 278],
-        [424, 282], [450, 280], [378, 206], [454, 254], [356, 260]
+        [416, 274], [440, 280], [412, 300], [438, 308],
+        [466, 320], [494, 320], [414, 330], [444, 334],
+        [474, 338], [500, 336], [428, 260], [502, 308], [408, 316]
       ],
       nightSlots: [
-        [372, 228], [372, 266], [408, 272], [444, 272], [388, 250]
+        [547, 266], [547, 322]
       ]
     }
   };
+
+  // 13 Dedicated Walled Private Bedroom Suites (P.01 – P.13), aligned 1-to-1 with NIGHT_DORM_ROOMS seat routing
+  const PRIVATE_BEDROOMS = [
+    // West Medical Suite Annex (Seats 1, 6, 11)
+    { num: 1, label: 'P.01', wingId: 'MEDBAY', x: 10, y: 46, w: 52, h: 38, doorSide: 'east', doorPos: [62, 75], threshold: [64, 69], bedX: 25, bedY: 70, winSide: 'west', accent: '#14b8a6' },
+    { num: 6, label: 'P.06', wingId: 'MEDBAY', x: 10, y: 85, w: 52, h: 38, doorSide: 'east', doorPos: [100, 113], threshold: [64, 107], bedX: 25, bedY: 108, winSide: 'west', accent: '#0ea5e9' },
+    { num: 11, label: 'P.11', wingId: 'MEDBAY', x: 10, y: 124, w: 52, h: 38, doorSide: 'east', doorPos: [138, 151], threshold: [64, 145], bedX: 25, bedY: 146, winSide: 'west', accent: '#6366f1' },
+
+    // North Commons Loft Suites (Seats 2, 7, 12)
+    { num: 2, label: 'P.02', wingId: 'CAFETERIA', x: 213, y: 6, w: 50, h: 44, doorSide: 'south', doorPos: [231, 245], threshold: [238, 54], bedX: 230, bedY: 32, winSide: 'north', accent: '#f59e0b' },
+    { num: 7, label: 'P.07', wingId: 'CAFETERIA', x: 265, y: 6, w: 50, h: 44, doorSide: 'south', doorPos: [283, 297], threshold: [290, 54], bedX: 282, bedY: 32, winSide: 'north', accent: '#ec4899' },
+    { num: 12, label: 'P.12', wingId: 'CAFETERIA', x: 317, y: 6, w: 50, h: 44, doorSide: 'south', doorPos: [335, 349], threshold: [342, 54], bedX: 334, bedY: 32, winSide: 'north', accent: '#8b5cf6' },
+
+    // East Supply Suite Annex (Seats 3, 8, 13)
+    { num: 3, label: 'P.03', wingId: 'STORAGE', x: 518, y: 46, w: 52, h: 38, doorSide: 'west', doorPos: [62, 75], threshold: [516, 69], bedX: 551, bedY: 70, winSide: 'east', accent: '#f97316' },
+    { num: 8, label: 'P.08', wingId: 'STORAGE', x: 518, y: 85, w: 52, h: 38, doorSide: 'west', doorPos: [100, 113], threshold: [516, 107], bedX: 551, bedY: 108, winSide: 'east', accent: '#eab308' },
+    { num: 13, label: 'P.13', wingId: 'STORAGE', x: 518, y: 124, w: 52, h: 38, doorSide: 'west', doorPos: [138, 151], threshold: [516, 145], bedX: 551, bedY: 146, winSide: 'east', accent: '#10b981' },
+
+    // South-West Archive Dorm Suites (Seats 4, 9)
+    { num: 4, label: 'P.04', wingId: 'ARCHIVE', x: 10, y: 234, w: 52, h: 52, doorSide: 'east', doorPos: [254, 269], threshold: [64, 262], bedX: 25, bedY: 264, winSide: 'west', accent: '#a855f7' },
+    { num: 9, label: 'P.09', wingId: 'ARCHIVE', x: 10, y: 290, w: 52, h: 52, doorSide: 'east', doorPos: [310, 325], threshold: [64, 318], bedX: 25, bedY: 320, winSide: 'west', accent: '#38bdf8' },
+
+    // South-East Generator Dorm Suites (Seats 5, 10)
+    { num: 5, label: 'P.05', wingId: 'GENERATOR', x: 518, y: 234, w: 52, h: 52, doorSide: 'west', doorPos: [254, 269], threshold: [516, 262], bedX: 551, bedY: 264, winSide: 'east', accent: '#eab308' },
+    { num: 10, label: 'P.10', wingId: 'GENERATOR', x: 518, y: 290, w: 52, h: 52, doorSide: 'west', doorPos: [310, 325], threshold: [516, 318], bedX: 551, bedY: 320, winSide: 'east', accent: '#fb7185' }
+  ];
+
+  // Overhead Glass Ceiling Skylights (Cửa sổ trời)
+  const SKYLIGHTS = [
+    { id: 'SKY_HALL', roomId: 'HALL', cx: 290, cy: 278, rx: 44, ry: 34, shape: 'octagon' },
+    { id: 'SKY_CAF', roomId: 'CAFETERIA', cx: 290, cy: 110, rx: 32, ry: 18, shape: 'rect' },
+    { id: 'SKY_ARC', roomId: 'ARCHIVE', cx: 126, cy: 302, rx: 25, ry: 18, shape: 'rect' },
+    { id: 'SKY_JWEST', roomId: null, cx: 125, cy: 193, rx: 13, ry: 11, shape: 'octagon' },
+    { id: 'SKY_JEAST', roomId: null, cx: 455, cy: 193, rx: 13, ry: 11, shape: 'octagon' }
+  ];
+
+  // Exterior Mullioned Wall Windows (Cửa sổ thường)
+  const EXTERIOR_WINDOWS = [
+    // North walls of main rooms
+    { x: 84, y: 49, w: 22, h: 11, orient: 'north', roomId: 'MEDBAY' },
+    { x: 146, y: 49, w: 22, h: 11, orient: 'north', roomId: 'MEDBAY' },
+    { x: 412, y: 49, w: 22, h: 11, orient: 'north', roomId: 'STORAGE' },
+    { x: 474, y: 49, w: 22, h: 11, orient: 'north', roomId: 'STORAGE' },
+    { x: 224, y: 189, w: 26, h: 12, orient: 'north', roomId: 'HALL' },
+    { x: 330, y: 189, w: 26, h: 12, orient: 'north', roomId: 'HALL' },
+    { x: 76, y: 227, w: 22, h: 11, orient: 'north', roomId: 'ARCHIVE' },
+    { x: 152, y: 227, w: 22, h: 11, orient: 'north', roomId: 'ARCHIVE' },
+    { x: 408, y: 227, w: 22, h: 11, orient: 'north', roomId: 'GENERATOR' },
+    { x: 480, y: 227, w: 22, h: 11, orient: 'north', roomId: 'GENERATOR' }
+  ];
 
   const ROOM_LIST = Object.values(ROOMS);
   const NIGHT_DORM_ROOMS = ['MEDBAY', 'CAFETERIA', 'STORAGE', 'ARCHIVE', 'GENERATOR'];
@@ -213,38 +263,47 @@
     return NIGHT_DORM_ROOMS[hash % NIGHT_DORM_ROOMS.length];
   }
 
+  function findBedroomCabinAt(x, y) {
+    for (const c of PRIVATE_BEDROOMS) {
+      if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
+        return c;
+      }
+    }
+    return null;
+  }
+
   // =========================================================================
-  // CORRIDOR WAYPOINT GRAPH (for 90-degree pathfinding through real doorways)
+  // CORRIDOR WAYPOINT GRAPH (90-degree pathfinding through rooms & private doors)
   // =========================================================================
   const WAYPOINTS = {
-    R_MEDBAY: { x: 74, y: 92 },
-    R_CAFETERIA: { x: 240, y: 74 },
-    R_STORAGE: { x: 406, y: 92 },
-    R_HALL: { x: 240, y: 176 },
-    R_ARCHIVE: { x: 88, y: 239 },
-    R_GENERATOR: { x: 378, y: 239 },
+    R_MEDBAY: { x: 125, y: 112 },
+    R_CAFETERIA: { x: 290, y: 108 },
+    R_STORAGE: { x: 455, y: 112 },
+    R_HALL: { x: 290, y: 236 },
+    R_ARCHIVE: { x: 125, y: 304 },
+    R_GENERATOR: { x: 444, y: 304 },
 
-    D_MED_E: { x: 136, y: 71 },
-    D_MED_S: { x: 74, y: 132 },
-    D_CAF_W: { x: 162, y: 71 },
-    D_CAF_E: { x: 318, y: 71 },
-    D_CAF_S: { x: 240, y: 112 },
-    D_STO_W: { x: 344, y: 71 },
-    D_STO_S: { x: 406, y: 132 },
+    D_MED_E: { x: 186, y: 102 },
+    D_MED_S: { x: 125, y: 160 },
+    D_CAF_W: { x: 214, y: 102 },
+    D_CAF_E: { x: 366, y: 102 },
+    D_CAF_S: { x: 290, y: 156 },
+    D_STO_W: { x: 394, y: 102 },
+    D_STO_S: { x: 455, y: 160 },
 
-    D_HAL_N: { x: 240, y: 148 },
-    D_HAL_WU: { x: 160, y: 162 },
-    D_HAL_WL: { x: 160, y: 239 },
-    D_HAL_EU: { x: 320, y: 162 },
-    D_HAL_EL: { x: 320, y: 239 },
+    D_HAL_N: { x: 290, y: 196 },
+    D_HAL_WU: { x: 206, y: 213 },
+    D_HAL_WL: { x: 206, y: 304 },
+    D_HAL_EU: { x: 374, y: 213 },
+    D_HAL_EL: { x: 374, y: 304 },
 
-    D_ARC_N: { x: 74, y: 188 },
-    D_ARC_E: { x: 136, y: 239 },
-    D_GEN_N: { x: 406, y: 188 },
-    D_GEN_W: { x: 344, y: 239 },
+    D_ARC_N: { x: 125, y: 234 },
+    D_ARC_E: { x: 186, y: 304 },
+    D_GEN_N: { x: 455, y: 234 },
+    D_GEN_W: { x: 394, y: 304 },
 
-    J_WEST: { x: 74, y: 162 },
-    J_EAST: { x: 406, y: 162 }
+    J_WEST: { x: 125, y: 213 },
+    J_EAST: { x: 455, y: 213 }
   };
 
   const GRAPH_EDGES = [
@@ -265,7 +324,6 @@
     ['R_GENERATOR', 'D_GEN_N'],
     ['R_GENERATOR', 'D_GEN_W'],
 
-    // Corridor connections
     ['D_MED_E', 'D_CAF_W'],
     ['D_CAF_E', 'D_STO_W'],
     ['D_CAF_S', 'D_HAL_N'],
@@ -275,7 +333,6 @@
     ['D_STO_S', 'J_EAST'],
     ['D_GEN_N', 'J_EAST'],
     ['D_HAL_EU', 'J_EAST'],
-    // Lower wing corridors connect the side rooms to the hall's lower doors.
     ['D_ARC_E', 'D_HAL_WL'],
     ['D_GEN_W', 'D_HAL_EL']
   ];
@@ -287,39 +344,50 @@
     ADJ[b].push(a);
   }
 
-  function findCorridorPath(fromRoomId, toRoomId, targetSlot) {
-    if (!fromRoomId || !toRoomId || fromRoomId === toRoomId) {
-      return [{ x: targetSlot[0], y: targetSlot[1] }];
-    }
-    const startKey = `R_${fromRoomId}`;
-    const goalKey = `R_${toRoomId}`;
-    if (!WAYPOINTS[startKey] || !WAYPOINTS[goalKey]) {
-      return [{ x: targetSlot[0], y: targetSlot[1] }];
-    }
-
-    const queue = [[startKey]];
-    const visited = new Set([startKey]);
-    let found = null;
-
-    while (queue.length > 0) {
-      const path = queue.shift();
-      const last = path[path.length - 1];
-      if (last === goalKey) {
-        found = path;
-        break;
+  function findCorridorPath(fromRoomId, toRoomId, targetSlot, currentPos = null) {
+    const pts = [];
+    if (currentPos) {
+      const startCabin = findBedroomCabinAt(currentPos.x, currentPos.y);
+      const destCabinSame = findBedroomCabinAt(targetSlot[0], targetSlot[1]);
+      if (startCabin && (!destCabinSame || destCabinSame.num !== startCabin.num)) {
+        pts.push({ x: startCabin.threshold[0], y: startCabin.threshold[1] });
       }
-      for (const nxt of ADJ[last] || []) {
-        if (!visited.has(nxt)) {
-          visited.add(nxt);
-          queue.push([...path, nxt]);
+    }
+
+    if (fromRoomId && toRoomId && fromRoomId !== toRoomId) {
+      const startKey = `R_${fromRoomId}`;
+      const goalKey = `R_${toRoomId}`;
+      if (WAYPOINTS[startKey] && WAYPOINTS[goalKey]) {
+        const queue = [[startKey]];
+        const visited = new Set([startKey]);
+        let found = null;
+        while (queue.length > 0) {
+          const path = queue.shift();
+          const last = path[path.length - 1];
+          if (last === goalKey) {
+            found = path;
+            break;
+          }
+          for (const nxt of ADJ[last] || []) {
+            if (!visited.has(nxt)) {
+              visited.add(nxt);
+              queue.push([...path, nxt]);
+            }
+          }
+        }
+        if (found) {
+          for (let idx = 1; idx < found.length - 1; idx++) {
+            const wp = WAYPOINTS[found[idx]];
+            pts.push({ x: wp.x, y: wp.y });
+          }
         }
       }
     }
 
-    if (!found) return [{ x: targetSlot[0], y: targetSlot[1] }];
-    const pts = found
-      .filter((k, idx) => idx > 0 && idx < found.length - 1)
-      .map((k) => ({ x: WAYPOINTS[k].x, y: WAYPOINTS[k].y }));
+    const destCabin = findBedroomCabinAt(targetSlot[0], targetSlot[1]);
+    if (destCabin) {
+      pts.push({ x: destCabin.threshold[0], y: destCabin.threshold[1] });
+    }
     pts.push({ x: targetSlot[0], y: targetSlot[1] });
     return pts;
   }
@@ -380,19 +448,16 @@
     ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
   }
 
-  // Draws a crisp pixel-beveled rectangle (1px stepped corners) in screen space
   function drawPixelPanel(ctx, x, y, w, h, bgColor, borderColor, topHighlightColor) {
     const rx = Math.round(x);
     const ry = Math.round(y);
     const rw = Math.max(4, Math.round(w));
     const rh = Math.max(4, Math.round(h));
 
-    // Outer pixel border with 1px chamfered pixel corners
     ctx.fillStyle = borderColor;
     ctx.fillRect(rx + 1, ry, rw - 2, rh);
     ctx.fillRect(rx, ry + 1, rw, rh - 2);
 
-    // Inner fill
     ctx.fillStyle = bgColor;
     ctx.fillRect(rx + 1, ry + 1, rw - 2, rh - 2);
 
@@ -422,7 +487,6 @@
     return raw.slice(0, 10);
   }
 
-  // Word-wraps Vietnamese text cleanly into at most `maxLines` lines within `maxWidthPx`
   function wrapVietnameseText(ctx, rawText, maxWidthPx, maxLines) {
     const clean = String(rawText || '').replace(/\s+/g, ' ').trim();
     if (!clean) return [];
@@ -435,7 +499,6 @@
       const candidate = current ? `${current} ${word}` : word;
       if (ctx.measureText(candidate).width <= maxWidthPx || !current) {
         if (ctx.measureText(candidate).width > maxWidthPx && !current) {
-          // Single very long token fallback truncation
           let sliced = word;
           while (sliced.length > 3 && ctx.measureText(`${sliced}…`).width > maxWidthPx) {
             sliced = sliced.slice(0, -1);
@@ -448,7 +511,6 @@
         }
       } else {
         if (lines.length + 1 >= maxLines) {
-          // Last allowed line: pack as much as fits and append ellipsis
           let fitted = current;
           while (i < words.length) {
             const nextTry = `${fitted} ${words[i]}`;
@@ -509,8 +571,18 @@
     };
   }
 
+  // Time-of-day solar & lunar directional shadow vector
+  function getSunShadowVector(phase, timeSlot) {
+    if (phase === 'NIGHT') return { dx: 2, dy: 3, alpha: 0.42, beamX: 5, beamY: 16, sky: '#1e3a8a', skyHi: '#93c5fd', ray: 'rgba(147, 197, 253, 0.085)' };
+    if (phase === 'PRE_GAME') return { dx: 2, dy: 3, alpha: 0.36, beamX: 2, beamY: 12, sky: '#1e293b', skyHi: '#64748b', ray: 'rgba(148, 163, 184, 0.06)' };
+    if (timeSlot === 'MORNING') return { dx: 5, dy: 3, alpha: 0.38, beamX: 11, beamY: 18, sky: '#f97316', skyHi: '#fde68a', ray: 'rgba(253, 224, 138, 0.135)' };
+    if (timeSlot === 'NOON') return { dx: 1, dy: 2, alpha: 0.34, beamX: 2, beamY: 14, sky: '#38bdf8', skyHi: '#fef9c3', ray: 'rgba(254, 249, 195, 0.15)' };
+    if (timeSlot === 'AFTERNOON') return { dx: -5, dy: 3, alpha: 0.40, beamX: -11, beamY: 18, sky: '#ea580c', skyHi: '#fed7aa', ray: 'rgba(251, 146, 60, 0.14)' };
+    return { dx: -3, dy: 4, alpha: 0.44, beamX: -6, beamY: 15, sky: '#6d28d9', skyHi: '#f472b6', ray: 'rgba(216, 180, 254, 0.08)' };
+  }
+
   // =========================================================================
-  // STATIC 2.5D BASE MAP PRE-RENDERER (Offscreen Padded Pixel Buffer)
+  // STATIC 2.5D ARCHITECTURAL MAP + 13 PRIVATE BEDROOMS PRE-RENDERER
   // =========================================================================
   function buildStaticFacilityCanvas() {
     const off = createOffscreenCanvas(BUFFER_W, BUFFER_H);
@@ -518,80 +590,91 @@
     const ctx = off.getContext('2d');
     ctx.imageSmoothingEnabled = false;
 
-    // 1. Subterranean dark void background with seamless stone masonry across entire padded buffer
-    fillPx(ctx, 0, 0, BUFFER_W, BUFFER_H, '#07090f');
-    for (let y = 0; y < BUFFER_H; y += 8) {
-      const shift = ((y / 8) % 2) * 8;
-      for (let x = shift; x < BUFFER_W; x += 16) {
-        fillPx(ctx, x, y, 15, 7, '#0a0e17');
-        fillPx(ctx, x, y, 2, 1, '#0f1522');
+    // 1. Deep subterranean slate courtyard & terraced stone masonry
+    fillPx(ctx, 0, 0, BUFFER_W, BUFFER_H, '#05070e');
+    for (let y = 0; y < BUFFER_H; y += 10) {
+      const shift = ((y / 10) % 2) * 9;
+      for (let x = shift; x < BUFFER_W; x += 18) {
+        fillPx(ctx, x, y, 17, 9, '#080c16');
+        fillPx(ctx, x, y, 3, 1, '#0d1424');
       }
     }
 
     ctx.save();
     ctx.translate(WORLD_PAD, WORLD_PAD);
 
-    // 1b. Subterranean Bunker Perimeter Architecture (for full-bleed 16:9 / 21:9 / zoomed views)
     drawSubterraneanPerimeter(ctx);
 
-    // 2. Draw Connecting 2.5D Tiled Corridors
+    // 2. Grand Architectural Connecting Corridors with stone trim & deep trench drop shadows
     function drawCorridorTilePatch(x, y, w, h, hasNorthWall, hasWestWall, hasSouthSkirt) {
+      // Exterior drop shadow beneath elevated corridor bridge
+      fillPx(ctx, x + 3, y + h, w, 8, 'rgba(0, 0, 0, 0.58)');
       for (let ty = y; ty < y + h; ty += 6) {
         for (let tx = x; tx < x + w; tx += 6) {
           const even = (((tx / 6) | 0) + ((ty / 6) | 0)) % 2 === 0;
           const cw = Math.min(6, x + w - tx);
           const ch = Math.min(6, y + h - ty);
-          fillPx(ctx, tx, ty, cw, ch, even ? '#1c2433' : '#161d29');
-          fillPx(ctx, tx, ty, cw, 1, '#121722');
+          fillPx(ctx, tx, ty, cw, ch, even ? '#1e2738' : '#161e2c');
+          fillPx(ctx, tx, ty, cw, 1, '#111723');
         }
       }
+      // Subtle center runner strip
+      if (w >= h && h >= 14) {
+        fillPx(ctx, x, y + Math.floor(h * 0.5) - 2, w, 4, '#273449');
+      } else if (h > w && w >= 14) {
+        fillPx(ctx, x + Math.floor(w * 0.5) - 2, y, 4, h, '#273449');
+      }
       if (hasNorthWall) {
-        fillPx(ctx, x, y - 10, w, 3, '#334155');
-        fillPx(ctx, x, y - 10, w, 1, '#475569');
-        fillPx(ctx, x, y - 7, w, 7, '#1e293b');
+        fillPx(ctx, x, y - 11, w, 3, '#3b495e');
+        fillPx(ctx, x, y - 11, w, 1, '#586982');
+        fillPx(ctx, x, y - 8, w, 8, '#1e293b');
         fillPx(ctx, x, y - 2, w, 2, '#0f172a');
-        fillPx(ctx, x, y, w, 2, 'rgba(0,0,0,0.38)');
+        fillPx(ctx, x, y, w, 3, 'rgba(0,0,0,0.44)');
       }
       if (hasWestWall) {
-        fillPx(ctx, x - 3, y, 3, h, '#2d3748');
-        fillPx(ctx, x, y, 2, h, 'rgba(0,0,0,0.3)');
+        fillPx(ctx, x - 3, y, 3, h, '#2d3a4f');
+        fillPx(ctx, x, y, 2, h, 'rgba(0,0,0,0.34)');
       }
       if (hasSouthSkirt) {
-        fillPx(ctx, x, y + h, w, 3, '#283242');
-        fillPx(ctx, x, y + h + 3, w, 4, '#0c1018');
+        fillPx(ctx, x, y + h, w, 3, '#2b3648');
+        fillPx(ctx, x, y + h + 3, w, 5, '#090d16');
       }
     }
 
-    // Horizontal upper corridors (MEDBAY <-> CAFETERIA, CAFETERIA <-> STORAGE)
-    drawCorridorTilePatch(134, 62, 30, 18, true, false, true);
-    drawCorridorTilePatch(316, 62, 30, 18, true, false, true);
+    // Upper horizontal corridors (MEDBAY <-> CAFETERIA, CAFETERIA <-> STORAGE)
+    drawCorridorTilePatch(184, 92, 32, 20, true, false, true);
+    drawCorridorTilePatch(364, 92, 32, 20, true, false, true);
 
-    // Center North-South corridor (CAFETERIA <-> HALL)
-    drawCorridorTilePatch(228, 110, 24, 30, false, true, false);
-    fillPx(ctx, 252, 114, 3, 22, '#2d3748');
+    // Center North-South Atrium Corridor (CAFETERIA <-> HALL)
+    drawCorridorTilePatch(278, 154, 24, 36, false, true, false);
+    fillPx(ctx, 302, 158, 3, 28, '#2d3a4f');
 
-    // West cross corridor (MEDBAY South <-> ARCHIVE North <-> HALL West Upper)
-    drawCorridorTilePatch(64, 130, 20, 48, false, true, false);
-    fillPx(ctx, 84, 134, 3, 10, '#2d3748');
-    fillPx(ctx, 84, 170, 3, 6, '#2d3748');
-    drawCorridorTilePatch(84, 154, 78, 16, true, false, true);
+    // West cross gallery (MEDBAY South <-> ARCHIVE North <-> HALL West Upper)
+    drawCorridorTilePatch(114, 158, 22, 70, false, true, false);
+    fillPx(ctx, 136, 162, 3, 40, '#2d3a4f');
+    drawCorridorTilePatch(136, 204, 72, 18, true, false, true);
 
-    // East cross corridor (STORAGE South <-> GENERATOR North <-> HALL East Upper)
-    drawCorridorTilePatch(396, 130, 20, 48, false, false, false);
-    fillPx(ctx, 416, 134, 3, 42, '#2d3748');
-    fillPx(ctx, 393, 134, 3, 10, '#2d3748');
-    fillPx(ctx, 393, 170, 3, 6, '#2d3748');
-    drawCorridorTilePatch(318, 154, 78, 16, true, false, true);
+    // East cross gallery (STORAGE South <-> GENERATOR North <-> HALL East Upper)
+    drawCorridorTilePatch(444, 158, 22, 70, false, false, false);
+    fillPx(ctx, 466, 162, 3, 64, '#2d3a4f');
+    fillPx(ctx, 441, 162, 3, 40, '#2d3a4f');
+    drawCorridorTilePatch(372, 204, 72, 18, true, false, true);
 
     // Lower horizontal corridors (ARCHIVE <-> HALL, HALL <-> GENERATOR)
-    drawCorridorTilePatch(134, 230, 28, 18, true, false, true);
-    drawCorridorTilePatch(318, 230, 28, 18, true, false, true);
+    drawCorridorTilePatch(184, 294, 24, 20, true, false, true);
+    drawCorridorTilePatch(372, 294, 24, 20, true, false, true);
 
-    // 3. Draw Each Room's Floor, 2.5D Walls & Detailed Stardew-Style Pixel Furniture
+    // 3. Draw 13 Dedicated Walled Private Bedroom Suites (Phòng Ngủ Riêng P.01 – P.13)
+    for (const cabin of PRIVATE_BEDROOMS) {
+      drawPrivateBedroomCabinBase(ctx, cabin);
+    }
+
+    // 4. Draw 6 Main Facility Rooms with Deep Drop Shadows & Ambient Occlusion
     for (const r of ROOM_LIST) {
       drawRoomBase(ctx, r);
     }
 
+    // 5. Detailed Furniture per Room
     drawMedbayFurniture(ctx, ROOMS.MEDBAY);
     drawCafeteriaFurniture(ctx, ROOMS.CAFETERIA);
     drawStorageFurniture(ctx, ROOMS.STORAGE);
@@ -604,42 +687,125 @@
   }
 
   function drawSubterraneanPerimeter(ctx) {
-    // Subtle outer containment bunker bulkhead frame & industrial conduits around (-14..494, -12..322)
-    const bx = -14;
+    const bx = -12;
     const by = -12;
-    const bw = LOGICAL_W + 28;
-    const bh = LOGICAL_H + 26;
+    const bw = LOGICAL_W + 24;
+    const bh = LOGICAL_H + 24;
 
-    // Outer recessed trench shadow
-    fillPx(ctx, bx - 4, by - 4, bw + 8, 4, '#05070c');
-    fillPx(ctx, bx - 4, by + bh, bw + 8, 5, '#05070c');
-    fillPx(ctx, bx - 4, by, 4, bh, '#05070c');
-    fillPx(ctx, bx + bw, by, 4, bh, '#05070c');
+    // Deep outer chasm drop shadow & retaining walls
+    fillPx(ctx, bx - 6, by - 6, bw + 12, 6, '#03050a');
+    fillPx(ctx, bx - 6, by + bh, bw + 12, 8, '#03050a');
+    fillPx(ctx, bx - 6, by, 6, bh, '#03050a');
+    fillPx(ctx, bx + bw, by, 6, bh, '#03050a');
 
-    // Steel containment girder rails
-    fillPx(ctx, bx, by, bw, 2, '#172030');
-    fillPx(ctx, bx, by + bh - 2, bw, 2, '#172030');
-    fillPx(ctx, bx, by, 2, bh, '#172030');
-    fillPx(ctx, bx + bw - 2, by, 2, bh, '#172030');
+    fillPx(ctx, bx, by, bw, 2, '#182234');
+    fillPx(ctx, bx, by + bh - 2, bw, 2, '#182234');
+    fillPx(ctx, bx, by, 2, bh, '#182234');
+    fillPx(ctx, bx + bw - 2, by, 2, bh, '#182234');
 
-    // Structural I-beam corner & mid buttresses
-    const pillars = [
-      [bx - 3, by - 3], [234, by - 4], [bx + bw - 5, by - 3],
-      [bx - 4, 150], [bx + bw - 4, 150],
-      [bx - 3, by + bh - 5], [234, by + bh - 4], [bx + bw - 5, by + bh - 5]
+    // Architectural garden courtyard planter strips & stone lanterns between wings
+    const planters = [
+      [148, 168, 48, 28],
+      [384, 168, 48, 28],
+      [148, 326, 46, 28],
+      [386, 326, 46, 28]
     ];
-    for (const [px, py] of pillars) {
-      fillPx(ctx, px, py, 8, 8, '#1e293b');
-      fillPx(ctx, px + 1, py + 1, 6, 6, '#283548');
-      fillPx(ctx, px + 2, py + 2, 1, 1, '#475569');
-      fillPx(ctx, px + 5, py + 5, 1, 1, '#0f172a');
+    for (const [px, py, pw, ph] of planters) {
+      fillPx(ctx, px + 3, py + 4, pw, ph, 'rgba(0,0,0,0.52)');
+      fillPx(ctx, px, py, pw, ph, '#172030');
+      fillPx(ctx, px + 2, py + 2, pw - 4, ph - 4, '#0c1f1d');
+      // Pixel moss & nocturnal shrubs
+      for (let sx = px + 5; sx < px + pw - 7; sx += 9) {
+        fillPx(ctx, sx, py + 6, 6, 5, '#064e3b');
+        fillPx(ctx, sx + 1, py + 5, 4, 3, '#059669');
+        fillPx(ctx, sx + 2, py + 15, 5, 5, '#065f46');
+        fillPx(ctx, sx + 3, py + 14, 3, 2, '#34d399');
+      }
+    }
+  }
+
+  function drawPrivateBedroomCabinBase(ctx, c) {
+    // 3D Exterior Drop Shadow around cabin
+    fillPx(ctx, c.x + 3, c.y + c.h, c.w, 6, 'rgba(0, 0, 0, 0.56)');
+    fillPx(ctx, c.x - 3, c.y + 4, 3, c.h, 'rgba(0, 0, 0, 0.44)');
+
+    const fx = c.x + 3;
+    const fy = c.y + 11;
+    const fw = c.w - 6;
+    const fh = c.h - 14;
+
+    // Warm hardwood plank flooring
+    for (let y = fy; y < fy + fh; y += 5) {
+      const row = ((y - fy) / 5) | 0;
+      const th = Math.min(5, fy + fh - y);
+      fillPx(ctx, fx, y, fw, th, row % 2 === 0 ? '#2b211d' : '#241b18');
+      fillPx(ctx, fx, y, fw, 1, '#1a1311');
     }
 
-    // Subtle exterior coolant pipes running along outer west/east trenches
-    fillPx(ctx, -26, 28, 8, 250, '#0d1320');
-    fillPx(ctx, -24, 28, 2, 250, '#182234');
-    fillPx(ctx, LOGICAL_W + 18, 28, 8, 250, '#0d1320');
-    fillPx(ctx, LOGICAL_W + 20, 28, 2, 250, '#182234');
+    // Cozy woven bedside rug
+    fillPx(ctx, fx + 8, fy + 6, fw - 16, Math.max(8, fh - 12), '#1e293b');
+    fillPx(ctx, fx + 9, fy + 7, fw - 18, Math.max(6, fh - 14), c.accent + '44');
+
+    // North Partition Wall (11px 2.5D height)
+    fillPx(ctx, c.x, c.y, c.w, 1, '#080b12');
+    fillPx(ctx, c.x, c.y + 1, c.w, 3, '#334155');
+    fillPx(ctx, c.x, c.y + 1, c.w, 1, '#475569');
+    fillPx(ctx, c.x, c.y + 4, c.w, 6, '#1e293b');
+    fillPx(ctx, c.x, c.y + 10, c.w, 1, c.accent);
+    // Wall-floor AO shadow
+    fillPx(ctx, fx, fy, fw, 3, 'rgba(0,0,0,0.42)');
+
+    // Side & South Partition Walls (leaving doorway open)
+    for (let y = c.y; y < c.y + c.h; y++) {
+      const openWest = c.doorSide === 'west' && y >= c.doorPos[0] && y < c.doorPos[1];
+      const openEast = c.doorSide === 'east' && y >= c.doorPos[0] && y < c.doorPos[1];
+      if (!openWest) {
+        fillPx(ctx, c.x, y, 3, 1, '#334155');
+        fillPx(ctx, c.x, y, 1, 1, '#080b12');
+      } else {
+        fillPx(ctx, c.x, y, 3, 1, '#3f2e21'); // wooden threshold
+      }
+      if (!openEast) {
+        fillPx(ctx, c.x + c.w - 3, y, 3, 1, '#334155');
+        fillPx(ctx, c.x + c.w - 1, y, 1, 1, '#080b12');
+      } else {
+        fillPx(ctx, c.x + c.w - 3, y, 3, 1, '#3f2e21');
+      }
+    }
+    for (let x = c.x; x < c.x + c.w; x++) {
+      const openSouth = c.doorSide === 'south' && x >= c.doorPos[0] && x < c.doorPos[1];
+      if (!openSouth) {
+        fillPx(ctx, x, c.y + c.h - 3, 1, 2, '#334155');
+        fillPx(ctx, x, c.y + c.h - 1, 1, 1, '#080b12');
+      } else {
+        fillPx(ctx, x, c.y + c.h - 3, 1, 3, '#3f2e21');
+      }
+    }
+
+    // Permanent Single Bed + Pillow + Folded Quilt + Nightstand inside every Private Bedroom
+    const bx = c.bedX - 7;
+    const by = c.bedY - 12;
+    fillPx(ctx, bx - 1, by + 3, 16, 16, 'rgba(0,0,0,0.42)');
+    // Headboard
+    fillPx(ctx, bx, by, 14, 3, '#5c3a21');
+    fillPx(ctx, bx + 1, by, 12, 1, '#855433');
+    // Mattress & Crisp Pillow
+    fillPx(ctx, bx, by + 3, 14, 13, '#cbd5e1');
+    fillPx(ctx, bx + 2, by + 4, 10, 3, '#f8fafc');
+    // Colored Quilt
+    const palIdx = (c.num - 1) % NIGHT_BLANKET_PALETTES.length;
+    const [bCol, bHi] = NIGHT_BLANKET_PALETTES[palIdx];
+    fillPx(ctx, bx + 1, by + 8, 12, 7, bCol);
+    fillPx(ctx, bx + 1, by + 8, 12, 1, bHi);
+    // Footboard
+    fillPx(ctx, bx, by + 15, 14, 2, '#472b17');
+
+    // Nightstand beside bed
+    const nsX = c.winSide === 'east' ? bx - 6 : bx + 15;
+    const nsY = by + 2;
+    fillPx(ctx, nsX, nsY + 2, 5, 6, 'rgba(0,0,0,0.38)');
+    fillPx(ctx, nsX, nsY, 5, 5, '#6b4226');
+    fillPx(ctx, nsX + 1, nsY, 3, 1, '#9a623a');
   }
 
   function drawRoomBase(ctx, r) {
@@ -648,25 +814,28 @@
     const fw = r.w - 8;
     const fh = r.h - 23;
 
-    // Exterior 2.5D south stone skirt & drop shadow
+    // Deep 3D architectural exterior drop shadow (south + east overhang)
+    fillPx(ctx, r.x + 5, r.y + r.h, r.w, 10, 'rgba(0, 0, 0, 0.58)');
+    fillPx(ctx, r.x + r.w, r.y + 6, 6, r.h + 4, 'rgba(0, 0, 0, 0.44)');
+
     for (let x = r.x; x < r.x + r.w; x++) {
       if (!inRanges(x, r.doors.south)) {
-        fillPx(ctx, x, r.y + r.h, 1, 5, '#131926');
-        fillPx(ctx, x, r.y + r.h + 5, 1, 3, '#05070c');
+        fillPx(ctx, x, r.y + r.h, 1, 5, '#131a29');
+        fillPx(ctx, x, r.y + r.h + 5, 1, 4, '#050810');
       }
     }
 
-    // Room-specific pixel floor textures
+    // Room-specific high-craft pixel floor materials
     if (r.id === 'MEDBAY') {
       for (let y = fy; y < fy + fh; y += 8) {
         for (let x = fx; x < fx + fw; x += 8) {
           const even = (((x / 8) | 0) + ((y / 8) | 0)) % 2 === 0;
           const tw = Math.min(8, fx + fw - x);
           const th = Math.min(8, fy + fh - y);
-          fillPx(ctx, x, y, tw, th, even ? '#2b3d44' : '#24343b');
-          fillPx(ctx, x, y, tw, 1, '#1e2c33');
-          fillPx(ctx, x, y, 1, th, '#1e2c33');
-          if (even && tw >= 3 && th >= 3) fillPx(ctx, x + 2, y + 2, 1, 1, '#364d56');
+          fillPx(ctx, x, y, tw, th, even ? '#2d4149' : '#24353c');
+          fillPx(ctx, x, y, tw, 1, '#1d2b31');
+          fillPx(ctx, x, y, 1, th, '#1d2b31');
+          if (even && tw >= 4 && th >= 4) fillPx(ctx, x + 2, y + 2, 1, 1, '#3b555f');
         }
       }
     } else if (r.id === 'CAFETERIA') {
@@ -675,18 +844,18 @@
           const even = (((x / 7) | 0) + ((y / 7) | 0)) % 2 === 0;
           const tw = Math.min(7, fx + fw - x);
           const th = Math.min(7, fy + fh - y);
-          fillPx(ctx, x, y, tw, th, even ? '#352b38' : '#261f29');
+          fillPx(ctx, x, y, tw, th, even ? '#392e3d' : '#28202c');
         }
       }
     } else if (r.id === 'STORAGE') {
       for (let y = fy; y < fy + fh; y += 6) {
         const rowIdx = ((y - fy) / 6) | 0;
         const th = Math.min(6, fy + fh - y);
-        fillPx(ctx, fx, y, fw, th, rowIdx % 2 === 0 ? '#38261a' : '#302015');
+        fillPx(ctx, fx, y, fw, th, rowIdx % 2 === 0 ? '#3b281c' : '#312116');
         fillPx(ctx, fx, y + th - 1, fw, 1, '#21150d');
         for (let x = fx + (rowIdx % 2) * 14; x < fx + fw - 4; x += 28) {
           fillPx(ctx, x, y, 1, th, '#21150d');
-          fillPx(ctx, x + 2, y + 2, 1, 1, '#523828');
+          fillPx(ctx, x + 2, y + 2, 1, 1, '#573b2a');
         }
       }
     } else if (r.id === 'HALL') {
@@ -695,77 +864,94 @@
           const even = (((x / 8) | 0) + ((y / 8) | 0)) % 2 === 0;
           const tw = Math.min(8, fx + fw - x);
           const th = Math.min(8, fy + fh - y);
-          fillPx(ctx, x, y, tw, th, even ? '#1e2230' : '#191c28');
+          fillPx(ctx, x, y, tw, th, even ? '#212636' : '#1a1e2b');
+          if (even) fillPx(ctx, x + 1, y + 1, 1, 1, '#2c3347');
         }
       }
-      const cx = fx + 12;
-      const cy = fy + 10;
-      const cw = fw - 24;
-      const ch = fh - 20;
+      // Grand Royal Crimson & Gold Inlaid Carpet
+      const cx = fx + 14;
+      const cy = fy + 12;
+      const cw = fw - 28;
+      const ch = fh - 24;
+      fillPx(ctx, cx - 1, cy + 1, cw + 2, ch + 1, 'rgba(0,0,0,0.34)');
       fillPx(ctx, cx, cy, cw, ch, '#3d0e1a');
-      fillPx(ctx, cx + 2, cy + 2, cw - 4, ch - 4, '#b45309');
-      fillPx(ctx, cx + 3, cy + 3, cw - 6, ch - 6, '#521222');
-      for (let py = cy + 8; py < cy + ch - 8; py += 10) {
-        for (let pxX = cx + 8; pxX < cx + cw - 8; pxX += 12) {
-          fillPx(ctx, pxX, py, 2, 2, '#63172a');
+      fillPx(ctx, cx + 2, cy + 2, cw - 4, ch - 4, '#d97706');
+      fillPx(ctx, cx + 4, cy + 4, cw - 8, ch - 8, '#541223');
+      for (let py = cy + 10; py < cy + ch - 10; py += 12) {
+        for (let pxX = cx + 10; pxX < cx + cw - 10; pxX += 14) {
+          fillPx(ctx, pxX, py, 2, 2, '#6b182e');
         }
       }
     } else if (r.id === 'ARCHIVE') {
       for (let y = fy; y < fy + fh; y += 5) {
         const rowIdx = ((y - fy) / 5) | 0;
         const th = Math.min(5, fy + fh - y);
-        fillPx(ctx, fx, y, fw, th, rowIdx % 2 === 0 ? '#36211c' : '#2d1b17');
+        fillPx(ctx, fx, y, fw, th, rowIdx % 2 === 0 ? '#38221d' : '#2e1c18');
         fillPx(ctx, fx, y, fw, 1, '#211310');
         for (let x = fx + (rowIdx % 3) * 11; x < fx + fw - 3; x += 24) {
           fillPx(ctx, x, y, 1, th, '#211310');
         }
       }
+      // Velvet library reading rug under skylight
+      fillPx(ctx, fx + 24, fy + 44, fw - 44, 48, '#2e1065');
+      fillPx(ctx, fx + 26, fy + 46, fw - 48, 44, '#4c1d95');
     } else if (r.id === 'GENERATOR') {
       for (let y = fy; y < fy + fh; y += 10) {
         for (let x = fx; x < fx + fw; x += 10) {
           const tw = Math.min(10, fx + fw - x);
           const th = Math.min(10, fy + fh - y);
-          fillPx(ctx, x, y, tw, th, '#1f2633');
-          fillPx(ctx, x, y, tw, 1, '#151a24');
-          fillPx(ctx, x, y, 1, th, '#151a24');
+          fillPx(ctx, x, y, tw, th, '#1f2735');
+          fillPx(ctx, x, y, tw, 1, '#141923');
+          fillPx(ctx, x, y, 1, th, '#141923');
           if (tw >= 8 && th >= 8) {
-            fillPx(ctx, x + 2, y + 2, 1, 1, '#374357');
-            fillPx(ctx, x + tw - 3, y + th - 3, 1, 1, '#374357');
+            fillPx(ctx, x + 2, y + 2, 1, 1, '#39465c');
+            fillPx(ctx, x + tw - 3, y + th - 3, 1, 1, '#39465c');
           }
         }
       }
     }
 
-    // 2.5D North Back Wall (5px Top Cap + 14px Front Face + Baseboard + 3px Floor Cast Shadow)
+    // Multi-band Interior Ambient Occlusion (AO) around room perimeter
+    fillPx(ctx, fx, fy, fw, 4, 'rgba(0, 0, 0, 0.44)');
+    fillPx(ctx, fx, fy + 4, fw, 3, 'rgba(0, 0, 0, 0.20)');
+    fillPx(ctx, fx, fy, 3, fh, 'rgba(0, 0, 0, 0.34)');
+    fillPx(ctx, fx + fw - 3, fy, 3, fh, 'rgba(0, 0, 0, 0.26)');
+    fillPx(ctx, fx, fy + fh - 3, fw, 3, 'rgba(0, 0, 0, 0.28)');
+
+    // 2.5D North Back Wall (Top Cap + Wainscoting + Pilasters + Trim)
     for (let x = r.x; x < r.x + r.w; x++) {
       if (inRanges(x, r.doors.north)) {
         const even = ((x / 4) | 0) % 2 === 0;
-        fillPx(ctx, x, r.y, 1, 19, even ? '#242e40' : '#1b2330');
+        fillPx(ctx, x, r.y, 1, 19, even ? '#273246' : '#1d2534');
         continue;
       }
-      fillPx(ctx, x, r.y, 1, 1, '#090c14');
+      fillPx(ctx, x, r.y, 1, 1, '#080b13');
       fillPx(ctx, x, r.y + 1, 1, 4, r.wallTop);
-      fillPx(ctx, x, r.y + 1, 1, 1, '#526075');
+      fillPx(ctx, x, r.y + 1, 1, 1, '#5b6b82');
       fillPx(ctx, x, r.y + 5, 1, 1, '#0f172a');
       fillPx(ctx, x, r.y + 6, 1, 9, r.wallFaceHi);
-      if (x % 12 === 0) fillPx(ctx, x, r.y + 6, 1, 9, r.wallFace);
+      if ((x - r.x) % 16 === 0) {
+        fillPx(ctx, x, r.y + 6, 2, 12, r.wallTop);
+      } else if (x % 12 === 0) {
+        fillPx(ctx, x, r.y + 6, 1, 9, r.wallFace);
+      }
       fillPx(ctx, x, r.y + 15, 1, 1, r.wallTrim);
       fillPx(ctx, x, r.y + 16, 1, 3, r.wallFace);
-      fillPx(ctx, x, r.y + 19, 1, 3, 'rgba(0,0,0,0.42)');
     }
 
     // West & East Side Walls
     for (let y = r.y; y < r.y + r.h; y++) {
       if (!inRanges(y, r.doors.west)) {
-        fillPx(ctx, r.x, y, 1, 1, '#090c14');
+        fillPx(ctx, r.x, y, 1, 1, '#080b13');
         fillPx(ctx, r.x + 1, y, 3, 1, r.wallTop);
-        if (y >= fy && y < fy + fh) {
-          fillPx(ctx, r.x + 4, y, 2, 1, 'rgba(0,0,0,0.32)');
-        }
+      } else {
+        fillPx(ctx, r.x, y, 4, 1, '#2b3446');
       }
       if (!inRanges(y, r.doors.east)) {
         fillPx(ctx, r.x + r.w - 4, y, 3, 1, r.wallTop);
-        fillPx(ctx, r.x + r.w - 1, y, 1, 1, '#090c14');
+        fillPx(ctx, r.x + r.w - 1, y, 1, 1, '#080b13');
+      } else {
+        fillPx(ctx, r.x + r.w - 4, y, 4, 1, '#2b3446');
       }
     }
 
@@ -773,8 +959,8 @@
     for (let x = r.x; x < r.x + r.w; x++) {
       if (!inRanges(x, r.doors.south)) {
         fillPx(ctx, x, r.y + r.h - 4, 1, 3, r.wallTop);
-        fillPx(ctx, x, r.y + r.h - 4, 1, 1, '#475569');
-        fillPx(ctx, x, r.y + r.h - 1, 1, 1, '#090c14');
+        fillPx(ctx, x, r.y + r.h - 4, 1, 1, '#52627a');
+        fillPx(ctx, x, r.y + r.h - 1, 1, 1, '#080b13');
       }
     }
   }
@@ -783,7 +969,7 @@
   // DETAILED 2.5D PIXEL ART FURNITURE PER ROOM
   // =========================================================================
   function drawMedbayFurniture(ctx, r) {
-    const cabX = r.x + 76;
+    const cabX = r.x + 54;
     const cabY = r.y + 7;
     fillPx(ctx, cabX - 1, cabY + 1, 18, 11, 'rgba(0,0,0,0.45)');
     fillPx(ctx, cabX, cabY, 16, 11, '#e2e8f0');
@@ -792,75 +978,47 @@
     fillPx(ctx, cabX + 3, cabY + 3, 3, 1, '#ef4444');
     fillPx(ctx, cabX + 4, cabY + 2, 1, 3, '#ef4444');
     fillPx(ctx, cabX + 10, cabY + 3, 4, 6, '#bae6fd');
-    fillPx(ctx, cabX + 11, cabY + 5, 1, 3, '#10b981');
-    fillPx(ctx, cabX + 13, cabY + 5, 1, 3, '#f43f5e');
 
-    const bedXs = [r.x + 12, r.x + 42];
+    const bedXs = [r.x + 14, r.x + 44];
     for (const bx of bedXs) {
-      const by = r.y + 20;
-      fillPx(ctx, bx - 1, by + 4, 22, 26, 'rgba(0,0,0,0.38)');
+      const by = r.y + 22;
+      fillPx(ctx, bx - 1, by + 5, 22, 26, 'rgba(0,0,0,0.42)');
       fillPx(ctx, bx, by, 20, 4, '#94a3b8');
       fillPx(ctx, bx + 1, by + 1, 18, 2, '#cbd5e1');
       fillPx(ctx, bx, by + 4, 20, 21, '#e2e8f0');
       fillPx(ctx, bx + 3, by + 5, 14, 5, '#ffffff');
-      fillPx(ctx, bx + 3, by + 10, 14, 1, '#cbd5e1');
       fillPx(ctx, bx + 1, by + 11, 18, 13, '#0d9488');
       fillPx(ctx, bx + 1, by + 11, 18, 2, '#5eead4');
-      fillPx(ctx, bx + 15, by + 13, 4, 11, '#0f766e');
       fillPx(ctx, bx, by + 24, 20, 3, '#64748b');
-      fillPx(ctx, bx + 1, by + 27, 2, 2, '#334155');
-      fillPx(ctx, bx + 17, by + 27, 2, 2, '#334155');
     }
 
-    fillPx(ctx, r.x + 65, r.y + 22, 1, 15, '#cbd5e1');
-    fillPx(ctx, r.x + 63, r.y + 36, 5, 2, '#64748b');
-    fillPx(ctx, r.x + 66, r.y + 23, 3, 4, '#38bdf8');
-
-    const mx = r.x + 98;
-    const my = r.y + 20;
-    fillPx(ctx, mx - 1, my + 8, 20, 15, 'rgba(0,0,0,0.4)');
+    const mx = r.x + 96;
+    const my = r.y + 21;
+    fillPx(ctx, mx - 1, my + 8, 20, 15, 'rgba(0,0,0,0.44)');
     fillPx(ctx, mx, my, 18, 13, '#334155');
-    fillPx(ctx, mx + 1, my + 1, 16, 1, '#64748b');
     fillPx(ctx, mx + 2, my + 2, 14, 8, '#05140d');
     fillPx(ctx, mx + 2, my + 13, 14, 8, '#475569');
-    fillPx(ctx, mx + 4, my + 15, 10, 2, '#1e293b');
   }
 
   function drawCafeteriaFurniture(ctx, r) {
-    fillPx(ctx, r.x + 110, r.y + 7, 34, 10, '#78350f');
-    fillPx(ctx, r.x + 112, r.y + 8, 30, 8, '#14261c');
-    fillPx(ctx, r.x + 115, r.y + 10, 10, 1, '#fde68a');
-    fillPx(ctx, r.x + 115, r.y + 12, 16, 1, '#cbd5e1');
-    fillPx(ctx, r.x + 115, r.y + 14, 12, 1, '#86efac');
-
-    fillPx(ctx, r.x + 22, r.y + 6, 32, 9, '#475569');
-    fillPx(ctx, r.x + 20, r.y + 13, 36, 3, '#64748b');
-
     const kx = r.x + 14;
-    const ky = r.y + 20;
-    fillPx(ctx, kx, ky + 4, 88, 12, 'rgba(0,0,0,0.38)');
-    fillPx(ctx, kx, ky, 88, 6, '#cbd5e1');
-    fillPx(ctx, kx, ky, 88, 1, '#f8fafc');
-    fillPx(ctx, kx, ky + 6, 88, 8, '#573b26');
-    fillPx(ctx, kx + 2, ky + 8, 24, 5, '#422c1c');
-    fillPx(ctx, kx + 30, ky + 8, 24, 5, '#422c1c');
-    fillPx(ctx, kx + 58, ky + 8, 26, 5, '#422c1c');
+    const ky = r.y + 21;
+    fillPx(ctx, kx, ky + 4, 62, 12, 'rgba(0,0,0,0.42)');
+    fillPx(ctx, kx, ky, 62, 6, '#cbd5e1');
+    fillPx(ctx, kx, ky, 62, 1, '#f8fafc');
+    fillPx(ctx, kx, ky + 6, 62, 8, '#573b26');
     fillPx(ctx, kx + 14, ky - 3, 10, 6, '#475569');
-    fillPx(ctx, kx + 15, ky - 4, 8, 2, '#94a3b8');
     fillPx(ctx, kx + 16, ky - 2, 6, 2, '#ea580c');
-    fillPx(ctx, kx + 46, ky + 1, 8, 3, '#f8fafc');
-    fillPx(ctx, kx + 58, ky + 1, 12, 4, '#d97706');
+    fillPx(ctx, kx + 38, ky + 1, 12, 4, '#d97706');
 
-    const tableXs = [r.x + 16, r.x + 94];
+    const tableXs = [r.x + 16, r.x + 90];
     for (const tx of tableXs) {
-      const ty = r.y + 47;
-      fillPx(ctx, tx - 1, ty + 3, 52, 16, 'rgba(0,0,0,0.4)');
+      const ty = r.y + 52;
+      fillPx(ctx, tx - 1, ty + 4, 52, 16, 'rgba(0,0,0,0.44)');
       fillPx(ctx, tx, ty, 50, 10, '#854d27');
       fillPx(ctx, tx + 1, ty + 1, 48, 8, '#9a5b30');
-      fillPx(ctx, tx, ty, 50, 1, '#b87343');
+      fillPx(ctx, tx, ty, 50, 1, '#c27b48');
       fillPx(ctx, tx, ty + 10, 50, 4, '#5c3419');
-      fillPx(ctx, tx + 3, ty + 14, 3, 3, '#3b2110');
-      fillPx(ctx, tx + 44, ty + 14, 3, 3, '#3b2110');
       fillPx(ctx, tx + 10, ty + 3, 5, 3, '#e2e8f0');
       fillPx(ctx, tx + 26, ty + 4, 3, 3, '#38bdf8');
       fillPx(ctx, tx + 38, ty + 2, 5, 3, '#fde68a');
@@ -868,49 +1026,49 @@
   }
 
   function drawStorageFurniture(ctx, r) {
-    fillPx(ctx, r.x + 48, r.y + 7, 36, 13, '#1e293b');
-    fillPx(ctx, r.x + 49, r.y + 11, 34, 1, '#64748b');
-    fillPx(ctx, r.x + 49, r.y + 16, 34, 1, '#64748b');
-    fillPx(ctx, r.x + 52, r.y + 8, 7, 3, '#d97706');
-    fillPx(ctx, r.x + 62, r.y + 8, 9, 3, '#94a3b8');
-    fillPx(ctx, r.x + 54, r.y + 13, 8, 3, '#dc2626');
-    fillPx(ctx, r.x + 66, r.y + 12, 10, 4, '#b45309');
+    fillPx(ctx, r.x + 45, r.y + 7, 36, 13, '#1e293b');
+    fillPx(ctx, r.x + 46, r.y + 11, 34, 1, '#64748b');
+    fillPx(ctx, r.x + 46, r.y + 16, 34, 1, '#64748b');
+    fillPx(ctx, r.x + 49, r.y + 8, 7, 3, '#d97706');
+    fillPx(ctx, r.x + 62, r.y + 12, 10, 4, '#b45309');
 
     function drawCrate(cx, cy, w, h) {
-      fillPx(ctx, cx - 1, cy + 3, w + 3, h + 1, 'rgba(0,0,0,0.45)');
+      fillPx(ctx, cx - 1, cy + 4, w + 3, h + 1, 'rgba(0,0,0,0.48)');
       fillPx(ctx, cx, cy, w, h - 5, '#b47842');
       fillPx(ctx, cx + 1, cy + 1, w - 2, h - 7, '#9a6232');
-      for (let i = 2; i < w - 3 && i < h - 7; i++) {
-        fillPx(ctx, cx + i, cy + i, 2, 1, '#b47842');
-      }
       fillPx(ctx, cx, cy + h - 5, w, 5, '#6e421f');
-      fillPx(ctx, cx + 1, cy + h - 4, w - 2, 3, '#593417');
     }
 
-    drawCrate(r.x + 8, r.y + 20, 18, 17);
-    drawCrate(r.x + 27, r.y + 22, 15, 15);
-    drawCrate(r.x + 12, r.y + 13, 14, 13);
+    drawCrate(r.x + 10, r.y + 22, 18, 17);
+    drawCrate(r.x + 29, r.y + 24, 15, 15);
+    drawCrate(r.x + 92, r.y + 22, 20, 18);
 
-    drawCrate(r.x + 96, r.y + 21, 20, 18);
-    drawCrate(r.x + 100, r.y + 40, 16, 15);
-
-    const barrelXs = [r.x + 84, r.x + 71];
+    const barrelXs = [r.x + 78, r.x + 65];
     for (const bx of barrelXs) {
-      const by = r.y + 21;
-      fillPx(ctx, bx, by + 4, 12, 13, 'rgba(0,0,0,0.42)');
+      const by = r.y + 22;
+      fillPx(ctx, bx, by + 4, 12, 13, 'rgba(0,0,0,0.44)');
       fillPx(ctx, bx + 1, by, 10, 4, '#92572a');
-      fillPx(ctx, bx + 2, by + 1, 8, 2, '#784520');
       fillPx(ctx, bx, by + 3, 12, 11, '#7c4722');
-      fillPx(ctx, bx + 9, by + 3, 3, 11, '#593116');
       fillPx(ctx, bx, by + 5, 12, 2, '#334155');
       fillPx(ctx, bx, by + 10, 12, 2, '#334155');
     }
-
-    fillPx(ctx, r.x + 64, r.y + 6, 1, 13, '#0f172a');
   }
 
   function drawHallFurniture(ctx, r) {
-    const bannerXs = [r.x + 26, r.x + 54, r.x + 102, r.x + 130];
+    // 4 Structural Marble Columns around the Atrium
+    const cols = [
+      [r.x + 18, r.y + 30], [r.x + r.w - 28, r.y + 30],
+      [r.x + 18, r.y + r.h - 36], [r.x + r.w - 28, r.y + r.h - 36]
+    ];
+    for (const [px, py] of cols) {
+      fillPx(ctx, px - 1, py + 12, 12, 8, 'rgba(0,0,0,0.46)');
+      fillPx(ctx, px, py, 10, 16, '#475569');
+      fillPx(ctx, px + 1, py + 1, 5, 14, '#94a3b8');
+      fillPx(ctx, px - 1, py, 12, 3, '#cbd5e1');
+      fillPx(ctx, px - 1, py + 14, 12, 3, '#334155');
+    }
+
+    const bannerXs = [r.x + 56, r.x + 108];
     for (const bx of bannerXs) {
       fillPx(ctx, bx, r.y + 7, 8, 10, '#7f1d1d');
       fillPx(ctx, bx, r.y + 7, 8, 1, '#fbbf24');
@@ -919,50 +1077,40 @@
     }
 
     const cx = r.x + Math.floor(r.w / 2);
-    const cy = r.y + 92;
+    const cy = r.y + 98;
 
     const stoolOffsets = [
-      [-24, -14], [0, -17], [24, -14],
-      [-31, 2], [31, 2],
-      [-22, 17], [0, 20], [22, 17]
+      [-26, -15], [0, -18], [26, -15],
+      [-33, 2], [33, 2],
+      [-24, 18], [0, 21], [24, 18]
     ];
     for (const [sx, sy] of stoolOffsets) {
-      fillPx(ctx, cx + sx - 4, cy + sy - 2, 8, 7, 'rgba(0,0,0,0.4)');
+      fillPx(ctx, cx + sx - 4, cy + sy - 2, 8, 7, 'rgba(0,0,0,0.42)');
       fillPx(ctx, cx + sx - 4, cy + sy - 4, 8, 5, '#78350f');
       fillPx(ctx, cx + sx - 3, cy + sy - 3, 6, 3, '#b45309');
     }
 
-    fillPx(ctx, cx - 26, cy - 8, 52, 28, 'rgba(0,0,0,0.48)');
-    fillPx(ctx, cx - 22, cy - 11, 44, 32, 'rgba(0,0,0,0.35)');
+    fillPx(ctx, cx - 28, cy - 8, 56, 30, 'rgba(0,0,0,0.52)');
+    fillPx(ctx, cx - 26, cy - 3, 52, 18, '#451a03');
+    fillPx(ctx, cx - 18, cy - 15, 36, 30, '#7c3f18');
+    fillPx(ctx, cx - 24, cy - 11, 48, 22, '#7c3f18');
+    fillPx(ctx, cx - 16, cy - 13, 32, 26, '#9a5223');
+    fillPx(ctx, cx - 22, cy - 9, 44, 18, '#9a5223');
+    fillPx(ctx, cx - 16, cy - 13, 32, 1, '#c2713b');
 
-    fillPx(ctx, cx - 25, cy - 3, 50, 17, '#451a03');
-    fillPx(ctx, cx - 21, cy + 12, 42, 4, '#451a03');
-    fillPx(ctx, cx - 15, cy + 15, 30, 3, '#2e1002');
-
-    fillPx(ctx, cx - 16, cy - 14, 32, 28, '#7c3f18');
-    fillPx(ctx, cx - 22, cy - 11, 44, 22, '#7c3f18');
-    fillPx(ctx, cx - 25, cy - 7, 50, 14, '#7c3f18');
-
-    fillPx(ctx, cx - 14, cy - 12, 28, 24, '#924c1f');
-    fillPx(ctx, cx - 20, cy - 9, 40, 18, '#924c1f');
-    fillPx(ctx, cx - 22, cy - 5, 44, 10, '#924c1f');
-    fillPx(ctx, cx - 14, cy - 12, 28, 1, '#b86832');
-
-    fillPx(ctx, cx - 14, cy - 5, 6, 5, '#e2e8f0');
-    fillPx(ctx, cx - 13, cy - 4, 4, 1, '#64748b');
-    fillPx(ctx, cx + 10, cy + 2, 6, 4, '#fef3c7');
-    fillPx(ctx, cx - 9, cy + 4, 5, 4, '#e2e8f0');
-    fillPx(ctx, cx - 2, cy - 2, 4, 4, '#d97706');
+    // Brass candelabra & dossier papers
+    fillPx(ctx, cx - 15, cy - 5, 6, 5, '#e2e8f0');
+    fillPx(ctx, cx + 11, cy + 2, 6, 4, '#fef3c7');
+    fillPx(ctx, cx - 2, cy - 2, 5, 4, '#f59e0b');
     fillPx(ctx, cx - 3, cy - 5, 1, 3, '#fef3c7');
     fillPx(ctx, cx, cy - 6, 1, 4, '#fef3c7');
-    fillPx(ctx, cx + 2, cy - 5, 1, 3, '#fef3c7');
+    fillPx(ctx, cx + 3, cy - 5, 1, 3, '#fef3c7');
   }
 
   function drawArchiveFurniture(ctx, r) {
     function drawBookshelf(sx, sy, w) {
-      fillPx(ctx, sx, sy + 4, w, 17, 'rgba(0,0,0,0.45)');
+      fillPx(ctx, sx, sy + 4, w, 17, 'rgba(0,0,0,0.46)');
       fillPx(ctx, sx, sy, w, 3, '#78350f');
-      fillPx(ctx, sx, sy, w, 1, '#9a4a1a');
       fillPx(ctx, sx, sy + 3, w, 16, '#451a03');
       const bookColors = ['#dc2626', '#2563eb', '#16a34a', '#d97706', '#9333ea', '#0891b2', '#e11d48', '#ca8a04'];
       for (let row = 0; row < 3; row++) {
@@ -976,41 +1124,21 @@
       }
     }
 
-    drawBookshelf(r.x + 6, r.y + 5, 44);
-    drawBookshelf(r.x + 78, r.y + 5, 42);
+    drawBookshelf(r.x + 10, r.y + 5, 36);
+    drawBookshelf(r.x + 78, r.y + 5, 38);
 
-    const dx = r.x + 10;
-    const dy = r.y + 42;
-    fillPx(ctx, dx - 1, dy + 4, 38, 17, 'rgba(0,0,0,0.44)');
+    const dx = r.x + 12;
+    const dy = r.y + 44;
+    fillPx(ctx, dx - 1, dy + 4, 38, 17, 'rgba(0,0,0,0.46)');
     fillPx(ctx, dx, dy, 36, 11, '#6b3719');
     fillPx(ctx, dx + 1, dy + 1, 34, 9, '#854621');
     fillPx(ctx, dx, dy + 11, 36, 6, '#4a240f');
-    fillPx(ctx, dx + 5, dy + 13, 8, 2, '#2e1508');
-    fillPx(ctx, dx + 23, dy + 13, 8, 2, '#2e1508');
     fillPx(ctx, dx + 13, dy + 2, 11, 6, '#f8fafc');
-    fillPx(ctx, dx + 18, dy + 2, 1, 6, '#94a3b8');
-    fillPx(ctx, dx + 14, dy + 4, 3, 1, '#475569');
-    fillPx(ctx, dx + 20, dy + 4, 3, 1, '#dc2626');
-    fillPx(ctx, dx + 4, dy + 4, 4, 3, '#d97706');
     fillPx(ctx, dx + 3, dy + 1, 6, 3, '#10b981');
-    fillPx(ctx, dx + 4, dy + 1, 4, 1, '#6ee7b7');
   }
 
   function drawGeneratorFurniture(ctx, r) {
-    fillPx(ctx, r.x + 10, r.y + 9, 36, 2, '#475569');
-    fillPx(ctx, r.x + 10, r.y + 14, 36, 2, '#334155');
-    fillPx(ctx, r.x + 24, r.y + 8, 6, 6, '#e2e8f0');
-    fillPx(ctx, r.x + 26, r.y + 9, 2, 3, '#ef4444');
-    fillPx(ctx, r.x + 84, r.y + 7, 30, 10, '#111827');
-    fillPx(ctx, r.x + 87, r.y + 9, 3, 2, '#22c55e');
-    fillPx(ctx, r.x + 92, r.y + 9, 3, 2, '#eab308');
-    fillPx(ctx, r.x + 97, r.y + 9, 3, 2, '#ef4444');
-
-    fillPx(ctx, r.x + 42, r.y + 38, 22, 2, '#090d14');
-    fillPx(ctx, r.x + 38, r.y + 40, 6, 2, '#090d14');
-    fillPx(ctx, r.x + 52, r.y + 46, 14, 2, '#111827');
-
-    const gx = r.x + 62;
+    const gx = r.x + 56;
     const gy = r.y + 28;
     const gw = 54;
     const gh = 38;
@@ -1020,14 +1148,7 @@
       fillPx(ctx, x, gy + gh - 2, 2, 2, '#eab308');
       fillPx(ctx, x + 2, gy + gh - 2, 2, 2, '#111827');
     }
-    for (let y = gy; y < gy + gh; y += 4) {
-      fillPx(ctx, gx, y, 2, 2, '#eab308');
-      fillPx(ctx, gx, y + 2, 2, 2, '#111827');
-      fillPx(ctx, gx + gw - 2, y, 2, 2, '#eab308');
-      fillPx(ctx, gx + gw - 2, y + 2, 2, 2, '#111827');
-    }
-
-    fillPx(ctx, gx + 4, gy + 7, 46, 27, 'rgba(0,0,0,0.5)');
+    fillPx(ctx, gx + 4, gy + 8, 46, 27, 'rgba(0,0,0,0.54)');
     fillPx(ctx, gx + 5, gy + 4, 44, 18, '#334155');
     fillPx(ctx, gx + 6, gy + 5, 42, 15, '#475569');
     fillPx(ctx, gx + 5, gy + 22, 44, 9, '#1e293b');
@@ -1041,54 +1162,179 @@
   }
 
   // =========================================================================
-  // NIGHT SLEEPING COT / DORM AMBIANCE RENDERER (Pure Pixel Layer)
+  // v6.5 EXTERIOR WINDOWS, OVERHEAD SKYLIGHTS & DYNAMIC DIRECTIONAL SHADOWS
   // =========================================================================
-  function drawNightSleepingCots(ctx, sortedActors, opts, nowMs) {
-    for (const actor of sortedActors) {
-      if (actor.roomId === 'HALL') continue;
-      if (!Number.isFinite(actor.nightCotX) || !Number.isFinite(actor.nightCotY)) continue;
+  function drawWindowsAndSkylightBeams(ctx, phase, timeSlot, nowMs) {
+    const sun = getSunShadowVector(phase, timeSlot);
 
-      const cx = Math.round(actor.nightCotX);
-      const cy = Math.round(actor.nightCotY);
-      const palIdx = Math.abs(Math.floor(Number(actor.seat) || 1) - 1) % NIGHT_BLANKET_PALETTES.length;
-      const [blanketCol, blanketHi] = NIGHT_BLANKET_PALETTES[palIdx];
-      const isTyping = opts.typingSet.has(actor.id);
+    // 1. Exterior Wall Windows + Projected Floor Light Trapezoids & Mullion Shadows
+    for (const w of EXTERIOR_WINDOWS) {
+      // Glowing glass panes inside wall frame
+      fillPx(ctx, w.x - 1, w.y - 1, w.w + 2, w.h + 2, '#0f172a');
+      fillPx(ctx, w.x, w.y, w.w, w.h, sun.sky);
+      fillPx(ctx, w.x + 1, w.y + 1, w.w - 2, Math.max(2, Math.floor(w.h * 0.45)), sun.skyHi);
+      // Iron window mullions (crossbars)
+      fillPx(ctx, w.x + Math.floor(w.w * 0.33), w.y, 1, w.h, '#1e293b');
+      fillPx(ctx, w.x + Math.floor(w.w * 0.66), w.y, 1, w.h, '#1e293b');
+      fillPx(ctx, w.x, w.y + Math.floor(w.h * 0.5), w.w, 1, '#1e293b');
 
-      // Ground drop shadow
-      fillPx(ctx, cx - 7, cy - 12, 15, 16, 'rgba(0, 0, 0, 0.36)');
+      if (!lowGraphics) {
+        // Angled light beam projected onto the floor below north wall
+        ctx.save();
+        ctx.fillStyle = sun.ray;
+        ctx.beginPath();
+        const by0 = w.y + w.h + 8;
+        const by1 = by0 + 26;
+        ctx.moveTo(w.x, by0);
+        ctx.lineTo(w.x + w.w, by0);
+        ctx.lineTo(w.x + w.w + sun.beamX * 1.4, by1);
+        ctx.lineTo(w.x + sun.beamX * 1.4, by1);
+        ctx.closePath();
+        ctx.fill();
 
-      // Compact 2.5D wooden/steel night cot frame
-      fillPx(ctx, cx - 7, cy - 14, 14, 3, '#334155');
-      fillPx(ctx, cx - 6, cy - 14, 12, 1, '#64748b');
-      fillPx(ctx, cx - 7, cy - 11, 14, 14, '#1e293b');
-      fillPx(ctx, cx - 6, cy - 10, 12, 12, '#334155');
+        // Mullion shadow bars inside projected window light
+        ctx.strokeStyle = 'rgba(8, 12, 22, 0.16)';
+        ctx.lineWidth = 1;
+        for (const frac of [0.33, 0.66]) {
+          ctx.beginPath();
+          ctx.moveTo(w.x + w.w * frac, by0);
+          ctx.lineTo(w.x + w.w * frac + sun.beamX * 1.4, by1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
 
-      // Pillow at top of cot
-      fillPx(ctx, cx - 5, cy - 10, 10, 4, '#cbd5e1');
-      fillPx(ctx, cx - 4, cy - 10, 8, 2, '#f1f5f9');
+    // 2. Private Bedroom Exterior Frosted Windows + Warm Nighttime Bedside Lamps
+    for (const c of PRIVATE_BEDROOMS) {
+      if (c.winSide === 'west') {
+        fillPx(ctx, c.x, c.y + 13, 3, 14, '#0f172a');
+        fillPx(ctx, c.x + 1, c.y + 14, 2, 12, sun.skyHi);
+        fillPx(ctx, c.x + 1, c.y + 20, 2, 1, '#1e293b');
+        if (!lowGraphics) fillPx(ctx, c.x + 4, c.y + 15, 10, 11, sun.ray);
+      } else if (c.winSide === 'east') {
+        fillPx(ctx, c.x + c.w - 3, c.y + 13, 3, 14, '#0f172a');
+        fillPx(ctx, c.x + c.w - 3, c.y + 14, 2, 12, sun.skyHi);
+        fillPx(ctx, c.x + c.w - 3, c.y + 20, 2, 1, '#1e293b');
+        if (!lowGraphics) fillPx(ctx, c.x + c.w - 14, c.y + 15, 10, 11, sun.ray);
+      } else if (c.winSide === 'north') {
+        fillPx(ctx, c.x + 15, c.y + 2, 20, 7, '#0f172a');
+        fillPx(ctx, c.x + 16, c.y + 3, 18, 5, sun.skyHi);
+        fillPx(ctx, c.x + 25, c.y + 2, 1, 7, '#1e293b');
+        if (!lowGraphics) fillPx(ctx, c.x + 16, c.y + 12, 18, 10, sun.ray);
+      }
+    }
 
-      // Blanket base on lower half of cot
-      fillPx(ctx, cx - 6, cy - 5, 12, 7, blanketCol);
-      fillPx(ctx, cx - 6, cy - 5, 12, 1, blanketHi);
+    // 3. Overhead Skylight Floor Projections (Sunbeams / Moonbeams + Iron-Grille Floor Shadows + Dust Motes)
+    if (!lowGraphics) {
+      for (const sk of SKYLIGHTS) {
+        const bx = sk.cx + sun.beamX;
+        const by = sk.cy + Math.round(sun.beamY * 0.45);
+        const grad = ctx.createRadialGradient(bx, by, 2, bx, by, Math.max(sk.rx, sk.ry) * 1.25);
+        grad.addColorStop(0, phase === 'NIGHT' ? 'rgba(147, 197, 253, 0.16)' : 'rgba(254, 243, 199, 0.20)');
+        grad.addColorStop(0.68, phase === 'NIGHT' ? 'rgba(96, 165, 250, 0.06)' : 'rgba(251, 191, 36, 0.07)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(bx - sk.rx - 14, by - sk.ry - 14, (sk.rx + 14) * 2, (sk.ry + 14) * 2);
 
-      // Footboard rail
-      fillPx(ctx, cx - 7, cy + 2, 14, 2, '#1e293b');
-      fillPx(ctx, cx - 6, cy + 2, 12, 1, '#475569');
+        // Crisp skylight iron-mullion grid shadow projected onto floor tiles
+        ctx.fillStyle = 'rgba(7, 10, 18, 0.15)';
+        ctx.fillRect(Math.round(bx - sk.rx * 0.75), Math.round(by), Math.round(sk.rx * 1.5), 1);
+        ctx.fillRect(Math.round(bx), Math.round(by - sk.ry * 0.75), 1, Math.round(sk.ry * 1.5));
 
-      // Subtle warm bedside night-lamp dot (dims softly when sleeping, bright cyan pulse when awake/acting)
-      const lampBlink = Math.floor(nowMs / 520 + actor.seed) % 2 === 0;
-      if (isTyping) {
-        fillPx(ctx, cx + 8, cy - 12, 2, 2, lampBlink ? '#38bdf8' : '#7dd3fc');
+        // Floating dust / moon-pollen motes drifting inside skylight shaft
+        for (let i = 0; i < 6; i++) {
+          const drift = (nowMs * 0.012 + i * 17 + sk.cx) % (sk.ry * 1.5);
+          const mx = Math.round(bx - sk.rx * 0.55 + ((i * 19 + Math.sin(nowMs * 0.002 + i) * 6) % (sk.rx * 1.1)));
+          const my = Math.round(by + sk.ry * 0.7 - drift);
+          fillPx(ctx, mx, my, 1, 1, phase === 'NIGHT' ? 'rgba(191, 219, 254, 0.65)' : 'rgba(254, 249, 195, 0.65)');
+        }
+      }
+    }
+  }
+
+  // Drawn ABOVE characters so actors walk underneath the glass roof skylight rafters!
+  function drawOverheadSkylightFrames(ctx, phase, nowMs) {
+    for (const sk of SKYLIGHTS) {
+      const x0 = Math.round(sk.cx - sk.rx);
+      const y0 = Math.round(sk.cy - sk.ry);
+      const w = Math.round(sk.rx * 2);
+      const h = Math.round(sk.ry * 2);
+
+      ctx.save();
+      // Outer iron skylight roof frame
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (sk.shape === 'octagon') {
+        const cutX = Math.round(sk.rx * 0.38);
+        const cutY = Math.round(sk.ry * 0.38);
+        ctx.moveTo(x0 + cutX, y0);
+        ctx.lineTo(x0 + w - cutX, y0);
+        ctx.lineTo(x0 + w, y0 + cutY);
+        ctx.lineTo(x0 + w, y0 + h - cutY);
+        ctx.lineTo(x0 + w - cutX, y0 + h);
+        ctx.lineTo(x0 + cutX, y0 + h);
+        ctx.lineTo(x0, y0 + h - cutY);
+        ctx.lineTo(x0, y0 + cutY);
+        ctx.closePath();
       } else {
-        fillPx(ctx, cx + 8, cy - 12, 1, 1, lampBlink ? 'rgba(253, 224, 71, 0.65)' : 'rgba(251, 191, 36, 0.35)');
+        ctx.rect(x0, y0, w, h);
+      }
+      ctx.stroke();
+
+      // Overhead skylight cross-rafters
+      ctx.strokeStyle = 'rgba(71, 85, 105, 0.28)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x0 + 2, sk.cy);
+      ctx.lineTo(x0 + w - 2, sk.cy);
+      ctx.moveTo(sk.cx, y0 + 2);
+      ctx.lineTo(sk.cx, y0 + h - 2);
+      ctx.stroke();
+
+      // Subtle animated glass specular shimmer streak
+      if (!lowGraphics) {
+        const shimmer = 0.08 + 0.04 * Math.sin(nowMs * 0.0018 + sk.cx);
+        ctx.strokeStyle = phase === 'NIGHT'
+          ? `rgba(186, 230, 253, ${shimmer.toFixed(3)})`
+          : `rgba(255, 251, 235, ${(shimmer * 1.25).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(sk.cx - sk.rx * 0.45, sk.cy - sk.ry * 0.45);
+        ctx.lineTo(sk.cx - sk.rx * 0.12, sk.cy - sk.ry * 0.12);
+        ctx.moveTo(sk.cx + sk.rx * 0.15, sk.cy + sk.ry * 0.15);
+        ctx.lineTo(sk.cx + sk.rx * 0.42, sk.cy + sk.ry * 0.42);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawPrivateBedroomNightLamps(ctx, sortedActors, opts, phase, nowMs) {
+    // Highlight occupied private bedroom lamps & door indicators
+    for (const c of PRIVATE_BEDROOMS) {
+      const resident = sortedActors.find((a) => Math.hypot(a.x - c.bedX, a.y - c.bedY) < 18);
+      const isTyping = resident && opts.typingSet.has(resident.id);
+      const lampX = c.winSide === 'east' ? c.bedX - 11 : c.bedX + 9;
+      const lampY = c.bedY - 10;
+
+      if (phase === 'NIGHT' && resident) {
+        const pulse = Math.floor(nowMs / 460 + c.num) % 2 === 0;
+        if (isTyping) {
+          fillPx(ctx, lampX, lampY, 2, 2, pulse ? '#38bdf8' : '#bae6fd');
+        } else {
+          fillPx(ctx, lampX, lampY, 2, 2, pulse ? '#fde047' : '#f59e0b');
+        }
+      } else {
+        fillPx(ctx, lampX, lampY, 2, 2, '#475569');
       }
     }
   }
 
   // =========================================================================
-  // 2.5D PIXEL CHIBI CHARACTER SPRITE RENDERER (Pure Pixel Layer)
+  // 2.5D PIXEL CHIBI CHARACTER SPRITE RENDERER (With Directional Cast Shadow)
   // =========================================================================
-  function drawChibiCharacter(ctx, actor, nowMs, opts, phase) {
+  function drawChibiCharacter(ctx, actor, nowMs, opts, phase, timeSlot) {
     const x = Math.round(actor.x);
     const y = Math.round(actor.y);
     const pal = actor.palette;
@@ -1113,10 +1359,15 @@
       fillPx(ctx, x - 8, y - 2, 16, 5, 'rgba(255,205,108,.24)');
       fillPx(ctx, x - 6, y + 3, 12, 1, '#ffda86');
     }
-    // 1. Ground shadow oval
-    fillPx(ctx, x - 5, y - 1, 10, 3, 'rgba(0, 0, 0, 0.48)');
 
-    // Selection / Typing / Follow ground ring
+    // 1. Dynamic Sun/Moon Angled Projected Silhouette Shadow + Contact AO Oval
+    if (!lowGraphics && !isSleeping) {
+      const sun = getSunShadowVector(phase, timeSlot);
+      fillPx(ctx, x - 4 + sun.dx, y - 3 + Math.round(sun.dy * 0.5), 8, 4, 'rgba(3, 6, 15, 0.28)');
+      fillPx(ctx, x - 3 + Math.round(sun.dx * 1.4), y - 6 + sun.dy, 6, 4, 'rgba(3, 6, 15, 0.18)');
+    }
+    fillPx(ctx, x - 5, y - 1, 10, 3, 'rgba(0, 0, 0, 0.50)');
+
     if (isHovered || isTyping || isFollowed) {
       const ringCol = isTyping ? '#38bdf8' : isHovered ? '#fde047' : '#34d399';
       fillPx(ctx, x - 6, y - 1, 12, 1, ringCol);
@@ -1125,7 +1376,7 @@
       fillPx(ctx, x + 6, y, 1, 2, ringCol);
     }
 
-    // 2. Mental State Pixel Aura (BREAKDOWN red crackle / AWAKENED cyan sparks)
+    // 2. Mental State Pixel Aura
     if (actor.mentalState === 'BREAKDOWN') {
       const flick = Math.floor(nowMs / 110 + actor.seed) % 3;
       fillPx(ctx, x - 7, y - 13 + flick, 1, 3, '#ef4444');
@@ -1155,7 +1406,7 @@
       fillPx(ctx, x + 2, hy - 3, 2, 2, pal.hairTip || '#16a34a');
     }
 
-    // 4. 2-Frame Walking Legs & Shoes
+    // 4. Legs & Shoes
     const pants = pal.pants || '#1e293b';
     const shoe = '#090b10';
     if (walkFrame === 0) {
@@ -1175,7 +1426,7 @@
       fillPx(ctx, x + 1, y - 1, 2, 1, shoe);
     }
 
-    // 5. Chibi Torso, Outfit & Swinging Arms
+    // 5. Torso & Arms
     const ty = y - 10 + bob;
     fillPx(ctx, x - 5, ty, 10, 6, '#090c12');
     fillPx(ctx, x - 4, ty + 1, 8, 5, pal.coat);
@@ -1197,7 +1448,6 @@
     fillPx(ctx, x - 5, ty + 3 + armSwingL, 1, 2, pal.skin);
     fillPx(ctx, x + 4, ty + 3 + armSwingR, 1, 2, pal.skinShadow);
 
-    // Tucked night blanket band across lower legs when resting on cot
     if (isSleeping) {
       const palIdx = Math.abs(Math.floor(Number(actor.seat) || 1) - 1) % NIGHT_BLANKET_PALETTES.length;
       const [blanketCol, blanketHi] = NIGHT_BLANKET_PALETTES[palIdx];
@@ -1205,7 +1455,7 @@
       fillPx(ctx, x - 5, y - 5, 10, 1, blanketHi);
     }
 
-    // 6. Chibi Head, Face & Eyes
+    // 6. Head, Face & Expressions
     fillPx(ctx, x - 5, hy, 10, 8, '#090c12');
     fillPx(ctx, x - 4, hy + 1, 8, 7, pal.skin);
     fillPx(ctx, x + 2, hy + 2, 2, 6, pal.skinShadow);
@@ -1217,7 +1467,6 @@
 
     const blinking = (nowMs + actor.seed % 4200) % 4200 < 145;
     if (blinking || isSleeping || (phase === 'NIGHT' && !isTyping && !isMoving)) {
-      // Closed resting eyes during NIGHT unless actively scheming/typing
       fillPx(ctx, leftEyeX, eyeY + 1, 2, 1, '#090b10');
       fillPx(ctx, rightEyeX, eyeY + 1, 2, 1, '#090b10');
     } else if (actor.stress >= 75) {
@@ -1248,7 +1497,7 @@
       fillPx(ctx, leftEyeX - 1, eyeY, 6, 1, '#cbd5e1');
     }
 
-    // 7. Front Hair / Cap Crown
+    // 7. Front Hair
     if (pal.hairStyle === 'trucker_cap') {
       fillPx(ctx, x - 4, hy, 8, 3, '#334155');
       fillPx(ctx, x - 5 + eyeShift, hy + 2, 10, 1, '#0f172a');
@@ -1276,14 +1525,13 @@
       }
     }
 
-    // Subtle floating pixel sleep "z" mote in NIGHT phase (or awake glint when acting)
     if (isSleeping || (phase === 'NIGHT' && !isTyping && !isMoving)) {
       const zStep = Math.floor((nowMs / 480 + actor.seed * 2) % 3);
       const zx = x + 6 + zStep;
       const zy = hy - 2 - zStep * 2;
-      fillPx(ctx, zx, zy, 3, 1, 'rgba(186, 230, 253, 0.8)');
+      fillPx(ctx, zx, zy, 3, 1, 'rgba(186, 230, 253, 0.85)');
       fillPx(ctx, zx + 1, zy + 1, 1, 1, 'rgba(148, 163, 184, 0.85)');
-      fillPx(ctx, zx, zy + 2, 3, 1, 'rgba(186, 230, 253, 0.8)');
+      fillPx(ctx, zx, zy + 2, 3, 1, 'rgba(186, 230, 253, 0.85)');
     } else if (isNightAwake) {
       const glint = Math.floor(nowMs / 240 + actor.seed) % 2 === 0;
       fillPx(ctx, x + 6, hy - 2, 2, 2, glint ? '#38bdf8' : '#e0f2fe');
@@ -1291,30 +1539,20 @@
   }
 
   // =========================================================================
-  // CRIME SCENE CHALK OUTLINE & PIXEL SKULL RENDERER
+  // CRIME SCENE CHALK OUTLINE & ANIMATED FURNITURE FX
   // =========================================================================
   function drawCrimeSceneMarker(ctx, room, nowMs) {
-    const cx = room.id === 'HALL' ? room.x + 36 : room.x + Math.floor(room.w / 2);
-    const cy = room.id === 'HALL' ? room.y + 132 : room.y + Math.floor(room.h * 0.66);
+    const cx = room.id === 'HALL' ? room.x + 42 : room.x + Math.floor(room.w / 2);
+    const cy = room.id === 'HALL' ? room.y + 142 : room.y + Math.floor(room.h * 0.66);
 
     fillPx(ctx, cx - 9, cy - 3, 14, 7, 'rgba(127, 29, 29, 0.72)');
     fillPx(ctx, cx - 6, cy - 5, 9, 10, 'rgba(153, 27, 27, 0.78)');
-    fillPx(ctx, cx + 6, cy + 2, 3, 2, 'rgba(185, 28, 28, 0.75)');
 
-    const chalk = 'rgba(248, 250, 252, 0.85)';
+    const chalk = 'rgba(248, 250, 252, 0.88)';
     fillPx(ctx, cx - 8, cy - 3, 4, 4, chalk);
     fillPx(ctx, cx - 7, cy - 2, 2, 2, '#5c1118');
     fillPx(ctx, cx - 4, cy - 2, 7, 1, chalk);
     fillPx(ctx, cx - 4, cy + 1, 7, 1, chalk);
-    fillPx(ctx, cx - 3, cy - 5, 1, 3, chalk);
-    fillPx(ctx, cx - 1, cy + 2, 1, 3, chalk);
-    fillPx(ctx, cx + 3, cy - 3, 5, 1, chalk);
-    fillPx(ctx, cx + 3, cy + 2, 5, 1, chalk);
-
-    for (let i = 0; i < 18; i += 2) {
-      const col = (i / 2) % 2 === 0 ? '#facc15' : '#111827';
-      fillPx(ctx, room.x + room.w - 24 + i, room.y + 20 + Math.floor(i * 0.5), 2, 2, col);
-    }
 
     const bob = Math.sin(nowMs / 240) > 0 ? -1 : 0;
     const sx = cx - 4;
@@ -1324,18 +1562,12 @@
     fillPx(ctx, sx + 2, sy + 6, 5, 2, '#e2e8f0');
     fillPx(ctx, sx + 2, sy + 2, 2, 2, '#090b10');
     fillPx(ctx, sx + 5, sy + 2, 2, 2, '#090b10');
-    fillPx(ctx, sx + 3, sy + 6, 1, 2, '#090b10');
-    fillPx(ctx, sx + 5, sy + 6, 1, 2, '#090b10');
   }
 
-  // =========================================================================
-  // ANIMATED ROOM DETAILS, LIGHTING & WORLD-SPACE PIXEL FRAMES
-  // =========================================================================
   function drawAnimatedFurnitureFX(ctx, nowMs, phase) {
-    // 1. MEDBAY: Blinking & scrolling green ECG heart monitor
     const med = ROOMS.MEDBAY;
-    const sx = med.x + 100;
-    const sy = med.y + 22;
+    const sx = med.x + 98;
+    const sy = med.y + 23;
     fillPx(ctx, sx, sy, 14, 8, '#04120b');
     const pulseX = Math.floor(nowMs / 90) % 14;
     for (let i = 0; i < 14; i++) {
@@ -1346,78 +1578,32 @@
       else if (dist === 3) py = sy + 4;
       fillPx(ctx, sx + i, py, 1, 1, dist <= 3 ? '#4ade80' : '#15803d');
     }
-    if (Math.floor(nowMs / 450) % 2 === 0) {
-      fillPx(ctx, sx + 12, sy + 1, 1, 1, '#4ade80');
-    }
 
-    // 2. CAFETERIA: Rising 1px pixel steam from soup pot
     const caf = ROOMS.CAFETERIA;
     const step = Math.floor(nowMs / 280) % 4;
-    fillPx(ctx, caf.x + 31, caf.y + 13 - step, 1, 2, 'rgba(241, 245, 249, 0.55)');
-    fillPx(ctx, caf.x + 34, caf.y + 14 - ((step + 2) % 4), 1, 2, 'rgba(241, 245, 249, 0.45)');
+    fillPx(ctx, caf.x + 31, caf.y + 14 - step, 1, 2, 'rgba(241, 245, 249, 0.55)');
+    fillPx(ctx, caf.x + 34, caf.y + 15 - ((step + 2) % 4), 1, 2, 'rgba(241, 245, 249, 0.45)');
 
-    // 3. STORAGE: Warm hanging tungsten bulb
     const sto = ROOMS.STORAGE;
     const flick = Math.sin(nowMs / 190) > -0.85;
-    fillPx(ctx, sto.x + 63, sto.y + 18, 3, 3, flick ? '#fde047' : '#ca8a04');
-    fillPx(ctx, sto.x + 64, sto.y + 19, 1, 1, '#ffffff');
+    fillPx(ctx, sto.x + 61, sto.y + 19, 3, 3, flick ? '#fde047' : '#ca8a04');
+    fillPx(ctx, sto.x + 62, sto.y + 20, 1, 1, '#ffffff');
 
-    // 4. HALL: Flickering candle flames on conference table centerpiece (extinguished when HALL is empty at NIGHT)
     if (phase !== 'NIGHT') {
       const hal = ROOMS.HALL;
       const hcx = hal.x + Math.floor(hal.w / 2);
-      const hcy = hal.y + 92;
+      const hcy = hal.y + 98;
       const cFlick = Math.floor(nowMs / 160) % 2;
       fillPx(ctx, hcx - 3, hcy - 6 + cFlick, 1, 1, '#fde047');
       fillPx(ctx, hcx, hcy - 7 + (1 - cFlick), 1, 1, '#fb923c');
-      fillPx(ctx, hcx + 2, hcy - 6 + cFlick, 1, 1, '#fde047');
+      fillPx(ctx, hcx + 3, hcy - 6 + cFlick, 1, 1, '#fde047');
     }
 
-    // 5. GENERATOR: Animated cyan electric sparks & humming core
     const gen = ROOMS.GENERATOR;
-    const gx = gen.x + 62;
+    const gx = gen.x + 56;
     const gy = gen.y + 28;
     const sparkPhase = Math.floor(nowMs / 95) % 6;
     fillPx(ctx, gx + 25, gy + 8, 4, 9, sparkPhase % 2 === 0 ? '#bae6fd' : '#38bdf8');
-    if (sparkPhase === 0) {
-      fillPx(ctx, gx + 19, gy + 7, 2, 1, '#e0f2fe');
-      fillPx(ctx, gx + 18, gy + 8, 1, 2, '#38bdf8');
-    } else if (sparkPhase === 2) {
-      fillPx(ctx, gx + 33, gy + 12, 2, 1, '#e0f2fe');
-      fillPx(ctx, gx + 35, gy + 10, 1, 2, '#38bdf8');
-    } else if (sparkPhase === 4) {
-      fillPx(ctx, gx + 26, gy + 3, 1, 2, '#e0f2fe');
-      fillPx(ctx, gx + 24, gy + 2, 2, 1, '#38bdf8');
-    }
-  }
-
-  function drawFloorLight(ctx, phase, slot, clock) {
-    const daylight = phase === 'DAY' && slot !== 'EVENING';
-    for (const room of ROOM_LIST) {
-      const x = room.x + room.w / 2;
-      const y = room.y + room.h * .55;
-      const radius = room.w * .48;
-      const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
-      glow.addColorStop(0, room.accent + (daylight ? '23' : '38'));
-      glow.addColorStop(1, room.accent + '00');
-      ctx.fillStyle = glow;
-      ctx.fillRect(room.x + 4, room.y + 19, room.w - 8, room.h - 23);
-      if (!daylight || room.id === 'GENERATOR') continue;
-      const angle = slot === 'AFTERNOON' ? -1 : 1;
-      const start = Math.round(x - 14 * angle);
-      for (let row = 0; row < 40; row++) {
-        const left = start + angle * Math.floor(row / 2);
-        const top = room.y + 19 + row * 2;
-        const light = 'rgba(255,224,160,' + (40 - row) / 310 + ')';
-        fillPx(ctx, left, top, 14, 2, light);
-        fillPx(ctx, left + 17, top, 5, 2, light);
-      }
-      for (let i = 0; i < 7; i++) {
-        const rise = Math.floor(clock / 150 + i * 23 + room.x) % 55;
-        const px = start + angle * Math.floor((55 - rise) / 4) + (i * 5) % 21;
-        fillPx(ctx, px, room.y + 74 - rise, 1, 1, 'rgba(255,241,184,.48)');
-      }
-    }
   }
 
   function drawTimeOfDayLighting(ctx, phase, timeSlot, nowMs) {
@@ -1425,23 +1611,23 @@
     let lampGlowAlpha = 0.08;
 
     if (phase === 'NIGHT') {
-      ambient = 'rgba(5, 10, 28, 0.54)';
+      ambient = 'rgba(4, 9, 24, 0.48)';
       lampGlowAlpha = 0.34;
     } else if (phase === 'PRE_GAME') {
-      ambient = 'rgba(12, 18, 32, 0.24)';
+      ambient = 'rgba(10, 16, 30, 0.22)';
       lampGlowAlpha = 0.2;
     } else if (phase === 'DAY') {
       if (timeSlot === 'MORNING') {
-        ambient = 'rgba(251, 146, 60, 0.07)';
+        ambient = 'rgba(251, 146, 60, 0.06)';
         lampGlowAlpha = 0.08;
       } else if (timeSlot === 'NOON') {
         ambient = null;
         lampGlowAlpha = 0.05;
       } else if (timeSlot === 'AFTERNOON') {
-        ambient = 'rgba(245, 158, 11, 0.13)';
+        ambient = 'rgba(245, 158, 11, 0.11)';
         lampGlowAlpha = 0.14;
       } else if (timeSlot === 'EVENING') {
-        ambient = 'rgba(24, 11, 38, 0.32)';
+        ambient = 'rgba(22, 10, 36, 0.28)';
         lampGlowAlpha = 0.28;
       }
     }
@@ -1450,10 +1636,9 @@
       fillPx(ctx, -WORLD_PAD, -WORLD_PAD, BUFFER_W, BUFFER_H, ambient);
     }
 
-    // Extra deep shadow over empty HALL during NIGHT so surrounding sleeping quarters stand out
     const hal = ROOMS.HALL;
     if (phase === 'NIGHT') {
-      fillPx(ctx, hal.x + 4, hal.y + 19, hal.w - 8, hal.h - 23, 'rgba(3, 6, 18, 0.34)');
+      fillPx(ctx, hal.x + 4, hal.y + 19, hal.w - 8, hal.h - 23, 'rgba(2, 5, 15, 0.32)');
     }
 
     ctx.save();
@@ -1461,26 +1646,23 @@
 
     if (phase !== 'NIGHT') {
       const hcx = hal.x + Math.floor(hal.w / 2);
-      const hcy = hal.y + 92;
-      fillPx(ctx, hcx - 38, hcy - 24, 76, 48, `rgba(251, 191, 36, ${(lampGlowAlpha * 0.42).toFixed(3)})`);
-      fillPx(ctx, hcx - 22, hcy - 14, 44, 28, `rgba(253, 224, 71, ${(lampGlowAlpha * 0.48).toFixed(3)})`);
+      const hcy = hal.y + 98;
+      fillPx(ctx, hcx - 40, hcy - 24, 80, 48, `rgba(251, 191, 36, ${(lampGlowAlpha * 0.40).toFixed(3)})`);
     }
 
     const sto = ROOMS.STORAGE;
-    fillPx(ctx, sto.x + 44, sto.y + 18, 40, 38, `rgba(251, 191, 36, ${(lampGlowAlpha * 0.45).toFixed(3)})`);
-    fillPx(ctx, sto.x + 54, sto.y + 20, 20, 22, `rgba(254, 240, 138, ${(lampGlowAlpha * 0.5).toFixed(3)})`);
+    fillPx(ctx, sto.x + 42, sto.y + 18, 40, 38, `rgba(251, 191, 36, ${(lampGlowAlpha * 0.42).toFixed(3)})`);
 
     const arc = ROOMS.ARCHIVE;
-    fillPx(ctx, arc.x + 8, arc.y + 38, 28, 22, `rgba(52, 211, 153, ${(lampGlowAlpha * 0.42).toFixed(3)})`);
+    fillPx(ctx, arc.x + 10, arc.y + 40, 28, 22, `rgba(52, 211, 153, ${(lampGlowAlpha * 0.40).toFixed(3)})`);
 
     const med = ROOMS.MEDBAY;
-    fillPx(ctx, med.x + 96, med.y + 18, 22, 16, `rgba(74, 222, 128, ${(lampGlowAlpha * 0.45).toFixed(3)})`);
+    fillPx(ctx, med.x + 94, med.y + 18, 22, 16, `rgba(74, 222, 128, ${(lampGlowAlpha * 0.42).toFixed(3)})`);
 
     const gen = ROOMS.GENERATOR;
     const pulse = 0.85 + 0.15 * Math.sin(nowMs / 180);
     const genAlpha = Math.min(0.35, (lampGlowAlpha + 0.08) * pulse);
-    fillPx(ctx, gen.x + 74, gen.y + 28, 30, 26, `rgba(56, 189, 248, ${(genAlpha * 0.55).toFixed(3)})`);
-    fillPx(ctx, gen.x + 82, gen.y + 32, 14, 17, `rgba(186, 230, 253, ${(genAlpha * 0.65).toFixed(3)})`);
+    fillPx(ctx, gen.x + 68, gen.y + 28, 30, 26, `rgba(56, 189, 248, ${(genAlpha * 0.55).toFixed(3)})`);
 
     ctx.restore();
   }
@@ -1525,6 +1707,341 @@
   }
 
   // =========================================================================
+  // v6.5 WEBGL GLSL REAL-TIME 2.5D NORMAL LIGHTING & BLOOM SHADER PIPELINE
+  // =========================================================================
+  const MAP_VERT_SHADER = `
+    attribute vec2 a_pos;
+    varying vec2 v_screenUv;
+    void main() {
+      v_screenUv = vec2(a_pos.x * 0.5 + 0.5, 0.5 - a_pos.y * 0.5);
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  `;
+
+  const MAP_FRAG_SHADER = `
+    precision highp float;
+    varying vec2 v_screenUv;
+
+    uniform sampler2D u_worldTex;
+    uniform vec2 u_screenSize;
+    uniform vec2 u_bufferSize;
+    uniform vec2 u_worldPad;
+    uniform vec2 u_camCenter;
+    uniform vec2 u_viewCenter;
+    uniform float u_effScale;
+    uniform float u_time;
+    uniform vec3 u_ambientTint;
+    uniform float u_lightCount;
+    uniform vec4 u_lightsPosRad[16];
+    uniform vec4 u_lightsColInt[16];
+
+    float luma(vec3 c) {
+      return dot(c, vec3(0.299, 0.587, 0.114));
+    }
+
+    void main() {
+      vec2 screenPx = v_screenUv * u_screenSize;
+      vec2 worldPos = (screenPx - u_viewCenter) / max(u_effScale, 0.001) + u_camCenter;
+      vec2 bufUv = (worldPos + u_worldPad) / u_bufferSize;
+
+      if (bufUv.x < 0.0 || bufUv.x > 1.0 || bufUv.y < 0.0 || bufUv.y > 1.0) {
+        gl_FragColor = vec4(0.02, 0.028, 0.055, 1.0);
+        return;
+      }
+
+      vec4 baseSample = texture2D(u_worldTex, bufUv);
+      vec3 baseCol = baseSample.rgb;
+
+      // Approximate 2.5D pixel-art surface normal from luminance derivatives for authentic rim/relief lighting
+      vec2 texel = 1.0 / u_bufferSize;
+      float lx1 = luma(texture2D(u_worldTex, bufUv + vec2(texel.x, 0.0)).rgb);
+      float lx0 = luma(texture2D(u_worldTex, bufUv - vec2(texel.x, 0.0)).rgb);
+      float ly1 = luma(texture2D(u_worldTex, bufUv + vec2(0.0, texel.y)).rgb);
+      float ly0 = luma(texture2D(u_worldTex, bufUv - vec2(0.0, texel.y)).rgb);
+      vec3 normal = normalize(vec3((lx0 - lx1) * 2.4, (ly0 - ly1) * 2.4, 1.0));
+
+      // Soft 4-tap HDR Emissive Bloom around bright pixels (skylights, windows, candles, reactor, lamps)
+      vec3 bloom = vec3(0.0);
+      vec2 bStep = texel * 2.2;
+      vec3 s1 = texture2D(u_worldTex, bufUv + vec2(bStep.x, bStep.y)).rgb;
+      vec3 s2 = texture2D(u_worldTex, bufUv + vec2(-bStep.x, bStep.y)).rgb;
+      vec3 s3 = texture2D(u_worldTex, bufUv + vec2(bStep.x, -bStep.y)).rgb;
+      vec3 s4 = texture2D(u_worldTex, bufUv + vec2(-bStep.x, -bStep.y)).rgb;
+      bloom += max(s1 - 0.58, 0.0) + max(s2 - 0.58, 0.0) + max(s3 - 0.58, 0.0) + max(s4 - 0.58, 0.0);
+      bloom *= 0.24;
+
+      // Accumulate dynamic point lights & skylight shafts in world space
+      vec3 dynLight = vec3(0.0);
+      for (int i = 0; i < 16; i++) {
+        if (float(i) >= u_lightCount) break;
+        vec4 pr = u_lightsPosRad[i];
+        vec4 ci = u_lightsColInt[i];
+        vec2 delta = pr.xy - worldPos;
+        float dist = length(delta);
+        if (dist < pr.z) {
+          float att = 1.0 - (dist / max(pr.z, 1.0));
+          att = att * att * (3.0 - 2.0 * att);
+          vec3 lDir = normalize(vec3(delta, pr.w));
+          float ndotl = clamp(dot(normal, lDir), 0.35, 1.35);
+          dynLight += ci.rgb * (ci.a * att * ndotl);
+        }
+      }
+
+      // Combine ambient color grading, normal-lit dynamic lights, and emissive bloom
+      vec3 lit = baseCol * (u_ambientTint + dynLight * 0.95) + dynLight * 0.14 + bloom;
+
+      // Subtle atmospheric screen-edge vignette
+      vec2 vUv = v_screenUv - 0.5;
+      float vig = smoothstep(0.95, 0.22, length(vUv * vec2(0.95, 1.05)));
+      lit *= mix(0.76, 1.03, vig);
+
+      // Clean filmic highlight roll-off
+      lit = clamp(lit / (1.0 + max(lit - 0.92, 0.0) * 0.45), 0.0, 1.0);
+      gl_FragColor = vec4(lit, 1.0);
+    }
+  `;
+
+  let shaderState = {
+    failed: false,
+    canvas: null,
+    gl: null,
+    program: null,
+    quadBuf: null,
+    worldTex: null,
+    uniforms: null,
+    posRadArr: new Float32Array(16 * 4),
+    colIntArr: new Float32Array(16 * 4)
+  };
+
+  function ensureMapShader(backingW, backingH) {
+    if (shaderState.failed || typeof document === 'undefined' || typeof document.createElement !== 'function') {
+      return null;
+    }
+    if (!shaderState.gl) {
+      const glCanvas = document.createElement('canvas');
+      glCanvas.width = backingW;
+      glCanvas.height = backingH;
+      let gl = null;
+      try {
+        gl = glCanvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false }) ||
+             glCanvas.getContext('experimental-webgl', { alpha: false, antialias: false });
+      } catch (_) {
+        gl = null;
+      }
+      if (!gl) {
+        shaderState.failed = true;
+        return null;
+      }
+
+      const compile = (type, src) => {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          gl.deleteShader(sh);
+          return null;
+        }
+        return sh;
+      };
+
+      const vs = compile(gl.VERTEX_SHADER, MAP_VERT_SHADER);
+      const fs = compile(gl.FRAGMENT_SHADER, MAP_FRAG_SHADER);
+      if (!vs || !fs) {
+        shaderState.failed = true;
+        return null;
+      }
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        shaderState.failed = true;
+        return null;
+      }
+
+      const quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+      gl.useProgram(prog);
+      const aPos = gl.getAttribLocation(prog, 'a_pos');
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      shaderState.canvas = glCanvas;
+      shaderState.gl = gl;
+      shaderState.program = prog;
+      shaderState.quadBuf = quadBuf;
+      shaderState.worldTex = tex;
+      shaderState.uniforms = {
+        worldTex: gl.getUniformLocation(prog, 'u_worldTex'),
+        screenSize: gl.getUniformLocation(prog, 'u_screenSize'),
+        bufferSize: gl.getUniformLocation(prog, 'u_bufferSize'),
+        worldPad: gl.getUniformLocation(prog, 'u_worldPad'),
+        camCenter: gl.getUniformLocation(prog, 'u_camCenter'),
+        viewCenter: gl.getUniformLocation(prog, 'u_viewCenter'),
+        effScale: gl.getUniformLocation(prog, 'u_effScale'),
+        time: gl.getUniformLocation(prog, 'u_time'),
+        ambientTint: gl.getUniformLocation(prog, 'u_ambientTint'),
+        lightCount: gl.getUniformLocation(prog, 'u_lightCount'),
+        lightsPosRad: gl.getUniformLocation(prog, 'u_lightsPosRad[0]'),
+        lightsColInt: gl.getUniformLocation(prog, 'u_lightsColInt[0]')
+      };
+    }
+
+    if (shaderState.canvas.width !== backingW || shaderState.canvas.height !== backingH) {
+      shaderState.canvas.width = backingW;
+      shaderState.canvas.height = backingH;
+    }
+    return shaderState;
+  }
+
+  function buildShaderLights(phase, timeSlot, nowMs, sortedActors, crimeRoomId) {
+    const posRad = shaderState.posRadArr;
+    const colInt = shaderState.colIntArr;
+    let count = 0;
+
+    function pushLight(x, y, radius, zHeight, r, g, b, intensity) {
+      if (count >= 16) return;
+      const o = count * 4;
+      posRad[o] = x;
+      posRad[o + 1] = y;
+      posRad[o + 2] = radius;
+      posRad[o + 3] = zHeight;
+      colInt[o] = r;
+      colInt[o + 1] = g;
+      colInt[o + 2] = b;
+      colInt[o + 3] = intensity;
+      count++;
+    }
+
+    const sun = getSunShadowVector(phase, timeSlot);
+    const isNight = phase === 'NIGHT';
+    const isEvening = phase === 'DAY' && timeSlot === 'EVENING';
+    const flick = 0.92 + 0.08 * Math.sin(nowMs * 0.011);
+
+    // 1. Overhead Skylights (Daylight warm gold/azure OR Night silver-blue moonbeams)
+    if (isNight) {
+      pushLight(290 + sun.beamX, 278, 95, 28, 0.45, 0.68, 1.0, 0.42);
+      pushLight(290 + sun.beamX, 110, 68, 24, 0.42, 0.65, 0.98, 0.34);
+      pushLight(126 + sun.beamX, 302, 58, 22, 0.48, 0.62, 0.98, 0.32);
+    } else if (isEvening) {
+      pushLight(290, 280, 108, 24, 1.0, 0.68, 0.28, 0.56 * flick);
+      pushLight(290, 110, 72, 22, 0.85, 0.46, 0.72, 0.30);
+    } else {
+      const morning = timeSlot === 'MORNING';
+      const afternoon = timeSlot === 'AFTERNOON';
+      const sr = morning || afternoon ? 1.0 : 0.96;
+      const sg = morning ? 0.84 : afternoon ? 0.74 : 0.95;
+      const sb = morning ? 0.62 : afternoon ? 0.48 : 0.86;
+      pushLight(290 + sun.beamX, 278 + sun.beamY * 0.3, 112, 32, sr, sg, sb, 0.46);
+      pushLight(290 + sun.beamX, 110 + sun.beamY * 0.3, 82, 28, sr, sg, sb, 0.38);
+      pushLight(126 + sun.beamX, 302 + sun.beamY * 0.3, 68, 26, sr, sg, sb, 0.34);
+      pushLight(125, 193, 44, 20, sr, sg, sb, 0.28);
+      pushLight(455, 193, 44, 20, sr, sg, sb, 0.28);
+    }
+
+    // 2. Permanent Architectural Fixtures (Generator Plasma, Medbay ECG, Storage Tungsten, Archive Lamp)
+    const genPulse = 0.85 + 0.15 * Math.sin(nowMs * 0.008);
+    pushLight(ROOMS.GENERATOR.x + 82, ROOMS.GENERATOR.y + 42, 74, 16, 0.22, 0.78, 1.0, (isNight ? 0.68 : 0.44) * genPulse);
+    pushLight(ROOMS.STORAGE.x + 62, ROOMS.STORAGE.y + 30, 64, 16, 1.0, 0.76, 0.32, (isNight ? 0.54 : 0.32) * flick);
+    pushLight(ROOMS.MEDBAY.x + 104, ROOMS.MEDBAY.y + 28, 54, 14, 0.25, 0.92, 0.58, isNight ? 0.48 : 0.28);
+    pushLight(ROOMS.ARCHIVE.x + 24, ROOMS.ARCHIVE.y + 48, 52, 14, 0.30, 0.90, 0.64, isNight ? 0.46 : 0.26);
+
+    if (!isNight) {
+      pushLight(ROOMS.HALL.x + 86, ROOMS.HALL.y + 98, 86, 18, 1.0, 0.74, 0.30, 0.44 * flick);
+    }
+
+    // 3. Crime Scene Dramatic Crimson Beacon
+    if (crimeRoomId && ROOMS[crimeRoomId]) {
+      const cr = ROOMS[crimeRoomId];
+      const cPulse = 0.65 + 0.35 * Math.sin(nowMs * 0.009);
+      pushLight(cr.x + cr.w * 0.5, cr.y + cr.h * 0.6, 78, 16, 1.0, 0.18, 0.24, 0.58 * cPulse);
+    }
+
+    // 4. Night Occupied Private Bedroom Warm Lamps & Active Speaker / Schemer Rim-Light
+    if (isNight) {
+      for (const actor of sortedActors) {
+        if (count >= 16) break;
+        const isTyping = currentOpts.typingSet.has(actor.id);
+        if (isTyping) {
+          pushLight(actor.x, actor.y - 8, 56, 14, 0.28, 0.82, 1.0, 0.66);
+        } else if (actor.roomId !== 'HALL') {
+          pushLight(actor.x, actor.y - 6, 38, 12, 1.0, 0.76, 0.36, 0.38);
+        }
+      }
+    } else {
+      for (const actor of sortedActors) {
+        if (count >= 16) break;
+        if (currentOpts.typingSet.has(actor.id)) {
+          pushLight(actor.x, actor.y - 8, 58, 16, 1.0, 0.84, 0.44, 0.46);
+        }
+      }
+    }
+
+    let ambient = [0.96, 0.97, 1.0];
+    if (isNight) ambient = [0.64, 0.72, 0.94];
+    else if (phase === 'PRE_GAME') ambient = [0.80, 0.85, 0.95];
+    else if (timeSlot === 'MORNING') ambient = [1.02, 0.95, 0.88];
+    else if (timeSlot === 'NOON') ambient = [1.02, 1.01, 0.98];
+    else if (timeSlot === 'AFTERNOON') ambient = [1.04, 0.91, 0.80];
+    else if (timeSlot === 'EVENING') ambient = [0.82, 0.76, 0.92];
+
+    return { count, ambient };
+  }
+
+  function renderWorldWithWebGLShader(phase, timeSlot, clock, sortedActors, crimeRoomId) {
+    if (lowGraphics || !worldCanvas) return false;
+    const sh = ensureMapShader(viewport.backingW, viewport.backingH);
+    if (!sh || !sh.gl) return false;
+
+    const gl = sh.gl;
+    const u = sh.uniforms;
+    const dpr = viewport.dpr;
+    const effScale = getEffectiveScale() * dpr;
+
+    gl.viewport(0, 0, viewport.backingW, viewport.backingH);
+    gl.useProgram(sh.program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, sh.quadBuf);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, sh.worldTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, worldCanvas);
+    gl.uniform1i(u.worldTex, 0);
+
+    gl.uniform2f(u.screenSize, viewport.backingW, viewport.backingH);
+    gl.uniform2f(u.bufferSize, BUFFER_W, BUFFER_H);
+    gl.uniform2f(u.worldPad, WORLD_PAD, WORLD_PAD);
+    gl.uniform2f(u.camCenter, camera.x, camera.y);
+    gl.uniform2f(u.viewCenter, viewport.centerX * dpr, viewport.centerY * dpr);
+    gl.uniform1f(u.effScale, effScale);
+    gl.uniform1f(u.time, clock * 0.001);
+
+    const { count, ambient } = buildShaderLights(phase, timeSlot, clock, sortedActors, crimeRoomId);
+    gl.uniform3f(u.ambientTint, ambient[0], ambient[1], ambient[2]);
+    gl.uniform1f(u.lightCount, count);
+    gl.uniform4fv(u.lightsPosRad, sh.posRadArr);
+    gl.uniform4fv(u.lightsColInt, sh.colIntArr);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sh.canvas, 0, 0);
+    ctx.restore();
+    return true;
+  }
+
+  // =========================================================================
   // PIXEL MAP CONTROLLER & CAMERA ENGINE SINGLETON (window.PixelMap)
   // =========================================================================
   let canvas = null;
@@ -1543,7 +2060,6 @@
     onCameraChange: null
   };
 
-  // Viewport geometry (CSS logical px + DPR)
   const viewport = {
     cssW: LOGICAL_W,
     cssH: LOGICAL_H,
@@ -1557,7 +2073,6 @@
     baseScale: 1
   };
 
-  // Smooth v5 Camera State
   const camera = {
     x: DEFAULT_CAM_X,
     y: DEFAULT_CAM_Y,
@@ -1565,7 +2080,7 @@
     targetX: DEFAULT_CAM_X,
     targetY: DEFAULT_CAM_Y,
     targetZoom: 1,
-    mode: 'overview', // 'overview' | 'room' | 'follow' | 'free' | 'player'
+    mode: 'overview',
     followEnabled: false,
     focusedRoomId: null,
     focusedPlayerId: null,
@@ -1573,7 +2088,6 @@
     followHoldUntilMs: 0
   };
 
-  // Pointer drag pan & click disambiguation state
   const dragState = {
     active: false,
     moved: false,
@@ -1586,7 +2100,6 @@
     suppressClickUntilMs: 0
   };
 
-  // Interactive screen-space hit boxes rebuilt on each frame
   let screenHitBoxes = {
     hudButtons: [],
     edgeAlerts: [],
@@ -1594,7 +2107,6 @@
     bubbles: []
   };
 
-  // Persistent actor map by player.id for smooth interpolation across updates
   const actors = new Map();
 
   let currentState = null;
@@ -1608,14 +2120,11 @@
     hoverHudAction: null
   };
 
-  // Track recent room speech bubbles: Map<playerId, { snippet, type, expiresAt }>
   const recentSpeechByPlayer = new Map();
-  // Track map-first PA broadcast ticker (GM announcements / Crime Scene / Elimination)
   let activeBroadcastBanner = null;
   let initializedMessagesOnce = false;
   const knownMessageIds = new Set();
 
-  // Cached DOM attribute strings to avoid unnecessary DOM writes each frame
   let syncedDatasetMode = '';
   let syncedDatasetZoom = '';
   let syncedDatasetPanning = '';
@@ -1644,12 +2153,11 @@
 
   function clampCameraValues(x, y, zoom) {
     const z = clamp(Number(zoom) || 1, MIN_ZOOM, MAX_ZOOM);
-    // Smoothly widen allowed camera center bounds as zoom increases above 1.0
     const t = clamp((z - 1.0) / 0.42, 0, 1);
-    const minX = (DEFAULT_CAM_X - 64) * (1 - t) + 16 * t;
-    const maxX = (DEFAULT_CAM_X + 64) * (1 - t) + (LOGICAL_W - 16) * t;
-    const minY = (DEFAULT_CAM_Y - 46) * (1 - t) + 16 * t;
-    const maxY = (DEFAULT_CAM_Y + 46) * (1 - t) + (LOGICAL_H - 16) * t;
+    const minX = (DEFAULT_CAM_X - 72) * (1 - t) + 14 * t;
+    const maxX = (DEFAULT_CAM_X + 72) * (1 - t) + (LOGICAL_W - 14) * t;
+    const minY = (DEFAULT_CAM_Y - 54) * (1 - t) + 14 * t;
+    const maxY = (DEFAULT_CAM_Y + 54) * (1 - t) + (LOGICAL_H - 14) * t;
     return {
       x: clamp(Number.isFinite(x) ? x : DEFAULT_CAM_X, minX, maxX),
       y: clamp(Number.isFinite(y) ? y : DEFAULT_CAM_Y, minY, maxY),
@@ -1698,10 +2206,6 @@
       dpr = 1;
     }
 
-    // Keep the camera framing independent of transient captions and typing.
-    const safeTop = 0;
-    const safeBottom = 0;
-
     if (lowGraphics) dpr = 1;
     const backingW = Math.max(1, Math.round(cssW * dpr));
     const backingH = Math.max(1, Math.round(cssH * dpr));
@@ -1713,16 +2217,16 @@
     viewport.dpr = dpr;
     viewport.backingW = backingW;
     viewport.backingH = backingH;
-    viewport.safeTop = safeTop;
-    viewport.safeBottom = safeBottom;
+    viewport.safeTop = 0;
+    viewport.safeBottom = 0;
     viewport.centerX = cssW * 0.5;
-    viewport.centerY = (safeTop + (cssH - safeBottom)) * 0.5;
+    viewport.centerY = cssH * 0.5;
 
     if (Math.abs(cssW - LOGICAL_W) <= 2 && Math.abs(cssH - LOGICAL_H) <= 2) {
       viewport.baseScale = 1;
     } else {
       const usableW = Math.max(120, cssW - 20);
-      const usableH = Math.max(100, cssH - safeTop - safeBottom - 20);
+      const usableH = Math.max(100, cssH - 20);
       viewport.baseScale = Math.min(usableW / LOGICAL_W, usableH / LOGICAL_H);
     }
 
@@ -1905,12 +2409,12 @@
           if (actor.roomId !== rId) {
             const prevRoom = actor.roomId;
             actor.roomId = rId;
-            actor.waypoints = findCorridorPath(prevRoom, rId, [targetX, targetY]);
+            actor.waypoints = findCorridorPath(prevRoom, rId, [targetX, targetY], { x: actor.x, y: actor.y });
             actor.isMoving = true;
           } else if (!actor.isMoving) {
             const dist = Math.hypot(targetX - actor.x, targetY - actor.y);
             if (dist > 2) {
-              actor.waypoints = [{ x: targetX, y: targetY }];
+              actor.waypoints = findCorridorPath(rId, rId, [targetX, targetY], { x: actor.x, y: actor.y });
               actor.isMoving = true;
             }
           } else if (actor.waypoints.length > 0) {
@@ -1962,14 +2466,14 @@
   }
 
   function stepActors(dtSec) {
-    const baseSpeed = 88;
+    const baseSpeed = 96;
     for (const actor of actors.values()) {
       if (!actor.waypoints || actor.waypoints.length === 0) {
         actor.isMoving = false;
         continue;
       }
       actor.isMoving = true;
-      const speed = actor.waypoints.length > 2 ? baseSpeed * 1.32 : baseSpeed;
+      const speed = actor.waypoints.length > 2 ? baseSpeed * 1.35 : baseSpeed;
       let budget = speed * dtSec;
 
       while (budget > 0 && actor.waypoints.length > 0) {
@@ -2005,7 +2509,6 @@
     if (previous && nowMs < camera.followHoldUntilMs) {
       return { x: previous.x, y: previous.y - 8, zoom: FOLLOW_SPEAKER_ZOOM };
     }
-    // 1. Collect currently typing actors
     const typingActors = [];
     for (const id of currentOpts.typingSet) {
       const a = actors.get(id);
@@ -2013,7 +2516,6 @@
     }
 
     if (typingActors.length > 0) {
-      // Prefer a typing actor inside GM's selected activeRoomId during parallel multi-room simulation
       const inActiveRoom = typingActors.find((a) => a.roomId === currentOpts.activeRoomId);
       if (inActiveRoom) {
         camera.lastFollowedActorId = inActiveRoom.id;
@@ -2021,7 +2523,6 @@
         return { x: inActiveRoom.x, y: inActiveRoom.y - 8, zoom: FOLLOW_SPEAKER_ZOOM };
       }
 
-      // Hold current followed actor if still typing or within anti-thrash dwell window
       if (camera.lastFollowedActorId) {
         const held = typingActors.find((a) => a.id === camera.lastFollowedActorId);
         if (held) {
@@ -2033,7 +2534,6 @@
         }
       }
 
-      // Otherwise pick crime-room speaker first, or first typing speaker
       const crimeRoomId = currentState && currentState.activeCrimeScene && currentState.activeCrimeScene.roomId;
       const chosen = (crimeRoomId && typingActors.find((a) => a.roomId === crimeRoomId)) || typingActors[0];
       camera.lastFollowedActorId = chosen.id;
@@ -2041,7 +2541,6 @@
       return { x: chosen.x, y: chosen.y - 8, zoom: FOLLOW_SPEAKER_ZOOM };
     }
 
-    // 2. Most recent unexpired speaker bubble
     let latestActor = null;
     let latestSpokenAt = -1;
     for (const [pId, info] of recentSpeechByPlayer.entries()) {
@@ -2061,7 +2560,6 @@
     }
 
     camera.lastFollowedActorId = null;
-    // 3. Fallback to framing the active room camera
     const fallbackRoomId = (currentOpts.activeRoomId && ROOMS[currentOpts.activeRoomId])
       ? currentOpts.activeRoomId
       : 'HALL';
@@ -2104,11 +2602,30 @@
   }
 
   // =========================================================================
-  // CRISP SCREEN-SPACE OVERLAYS (Readable Vietnamese Typography & HUD)
+  // CRISP SCREEN-SPACE OVERLAYS (Vietnamese Room Plaques, Bedroom Numbers, Bubbles)
   // =========================================================================
   function drawScreenRoomHeaders(screenCtx, countsByRoom, crimeRoomId, nowMs, phase) {
     const fontPx = Math.round(clamp(9.5 * Math.pow(camera.zoom, 0.25) * clamp(viewport.baseScale * 0.65, 0.95, 1.3), 10, 13));
     const plaqueH = fontPx + 9;
+
+    // Subtle Private Bedroom Door Plaques (P.01 – P.13) when zoomed or during Night
+    if (phase === 'NIGHT' || camera.zoom >= 1.18) {
+      const cabFont = Math.round(clamp(8.5 * Math.pow(camera.zoom, 0.22), 8, 11));
+      screenCtx.font = `700 ${cabFont}px "Segoe UI", Tahoma, sans-serif`;
+      for (const c of PRIVATE_BEDROOMS) {
+        const pt = worldToScreen(c.x + c.w * 0.5, c.y + 4.5);
+        if (pt.x < -30 || pt.x > viewport.cssW + 30 || pt.y < -20 || pt.y > viewport.cssH + 20) continue;
+        const tw = Math.ceil(screenCtx.measureText(c.label).width) + 8;
+        const th = cabFont + 4;
+        const bx = Math.round(pt.x - tw * 0.5);
+        const by = Math.round(pt.y - th * 0.5);
+        drawPixelPanel(screenCtx, bx, by, tw, th, 'rgba(8, 13, 24, 0.84)', phase === 'NIGHT' ? c.accent : 'rgba(148, 163, 184, 0.28)');
+        screenCtx.fillStyle = phase === 'NIGHT' ? '#fde68a' : '#cbd5e1';
+        screenCtx.textAlign = 'center';
+        screenCtx.textBaseline = 'middle';
+        screenCtx.fillText(c.label, bx + tw * 0.5, by + th * 0.5 + 0.5);
+      }
+    }
 
     for (const r of ROOM_LIST) {
       const isActive = currentOpts.activeRoomId === r.id;
@@ -2121,12 +2638,10 @@
       const topLeft = worldToScreen(r.x + 4, r.y + 2.5);
       const topRight = worldToScreen(r.x + r.w - 4, r.y + 2.5);
 
-      // Skip if completely off-screen
       if (topRight.x < -20 || topLeft.x > viewport.cssW + 20 || topLeft.y > viewport.cssH + 20 || topLeft.y + plaqueH < -20) {
         continue;
       }
 
-      // 1. Room Header Plaque
       screenCtx.font = `700 ${fontPx}px "Segoe UI", Tahoma, sans-serif`;
       const speaking = [...currentOpts.typingSet].some(id => actors.get(id)?.roomId === r.id);
       const marker = isCrime ? '◆ ' : speaking ? '••• ' : isNightDorm ? '☾ ' : '';
@@ -2152,7 +2667,6 @@
       screenCtx.textBaseline = 'middle';
       screenCtx.fillText(headerText, hx + 7, hy + plaqueH * 0.5 + 0.5);
 
-      // 2. Unread +N Red Pill & Active [CAM] Indicator on right side of room wall
       let rightX = Math.round(topRight.x);
       if (unread > 0) {
         const badgeTxt = `+${unread}`;
@@ -2160,15 +2674,7 @@
         const bw = Math.max(plaqueH + 3, Math.ceil(screenCtx.measureText(badgeTxt).width) + 10);
         const bx = rightX - bw;
         const pulse = Math.floor(nowMs / 350) % 2 === 0;
-        drawPixelPanel(
-          screenCtx,
-          bx,
-          hy,
-          bw,
-          plaqueH,
-          pulse ? '#dc2626' : '#b91c1c',
-          '#fca5a5'
-        );
+        drawPixelPanel(screenCtx, bx, hy, bw, plaqueH, pulse ? '#dc2626' : '#b91c1c', '#fca5a5');
         screenCtx.fillStyle = '#ffffff';
         screenCtx.textAlign = 'center';
         screenCtx.fillText(badgeTxt, bx + bw * 0.5, hy + plaqueH * 0.5 + 0.5);
@@ -2320,7 +2826,6 @@
       }
     }
 
-    // Simple 2-pass vertical anti-overlap nudging so concurrent room bubbles stay legible
     pendingBubbles.sort((a, b) => b.anchorY - a.anchorY);
     for (let pass = 0; pass < 2; pass++) {
       for (let i = 0; i < pendingBubbles.length; i++) {
@@ -2477,7 +2982,6 @@
   }
 
   function drawFallbackInCanvasCameraHud(screenCtx) {
-    // Only draw fallback in-canvas buttons when #mapCameraControls is absent from DOM
     if (externalCamToolbar) return;
     if (viewport.cssW < 280) return;
 
@@ -2527,11 +3031,14 @@
 
     let text = '';
     if (hoveredActor) {
-      const rName = (ROOMS[hoveredActor.roomId] && ROOMS[hoveredActor.roomId].name) || hoveredActor.roomId;
+      const cabin = phase === 'NIGHT' ? findBedroomCabinAt(hoveredActor.x, hoveredActor.y) : null;
+      const rName = cabin
+        ? `Phòng ngủ riêng ${cabin.label}`
+        : ((ROOMS[hoveredActor.roomId] && ROOMS[hoveredActor.roomId].name) || hoveredActor.roomId);
       const claimPart = hoveredActor.claimedRole ? ` · 🎭 ${hoveredActor.claimedRole}` : '';
       const isTyping = currentOpts.typingSet.has(hoveredActor.id);
       const nightPart = phase === 'NIGHT'
-        ? (isTyping ? ' · 👁️ Đang thức' : hoveredActor.isMoving ? ' · 🚶 Về phòng ngủ' : ' · 💤 Đang ngủ')
+        ? (isTyping ? ' · 👁️ Đang thức' : hoveredActor.isMoving ? ' · 🚶 Về phòng ngủ riêng' : ' · 💤 Đang ngủ')
         : '';
       text = `#${hoveredActor.seat} ${hoveredActor.name}${hoveredActor.occupation ? ' · ' + hoveredActor.occupation : ''} (${rName}${nightPart} · Áp lực ${hoveredActor.stress}%${claimPart})`;
     } else if (hoveredRoom) {
@@ -2554,7 +3061,7 @@
   }
 
   // =========================================================================
-  // Render less frequently when the camera and actors are still.
+  // MAIN RENDER LOOP (2.5D Pixel World -> WebGL Normal/Bloom Shader -> Crisp DPR UI)
   // =========================================================================
   function syncVisibility() {
     if (rafId) window.cancelAnimationFrame(rafId);
@@ -2566,10 +3073,10 @@
   function renderFrame(nowMs) {
     if (!canvas || !ctx) return;
     const clock = typeof nowMs === 'number' ? nowMs : nowClock();
-    lowGraphics = document.body.classList.contains('low-graphics');
+    lowGraphics = typeof document !== 'undefined' && document.body && document.body.classList.contains('low-graphics');
     const moving = Math.abs(camera.x - camera.targetX) + Math.abs(camera.y - camera.targetY) > 0.1 ||
       Math.abs(camera.zoom - camera.targetZoom) > 0.002 || [...actors.values()].some(actor => actor.isMoving);
-    const interval = lowGraphics ? (moving ? 50 : 125) : (moving ? 32 : 80);
+    const interval = lowGraphics ? (moving ? 50 : 125) : (moving ? 28 : 66);
     if (lastFrameMs && clock - lastFrameMs < interval) {
       rafId = window.requestAnimationFrame(renderFrame);
       return;
@@ -2604,7 +3111,7 @@
       countsByRoom[a.roomId] = (countsByRoom[a.roomId] || 0) + 1;
     }
 
-    // 1. Render pure 2.5D pixel world onto integer-locked offscreen worldCanvas
+    // 1. Render 2.5D architectural pixel world onto offscreen worldCanvas
     const targetWorldCtx = worldCtx || ctx;
     targetWorldCtx.imageSmoothingEnabled = false;
     if (staticCanvas) {
@@ -2615,41 +3122,44 @@
     if (worldCtx) {
       targetWorldCtx.translate(WORLD_PAD, WORLD_PAD);
     }
-    if (!lowGraphics) drawFloorLight(targetWorldCtx, phase, timeSlot, clock);
+    drawWindowsAndSkylightBeams(targetWorldCtx, phase, timeSlot, clock);
     drawAnimatedFurnitureFX(targetWorldCtx, clock, phase);
+    drawPrivateBedroomNightLamps(targetWorldCtx, sortedActors, currentOpts, phase, clock);
     if (crimeRoomId && ROOMS[crimeRoomId]) {
       drawCrimeSceneMarker(targetWorldCtx, ROOMS[crimeRoomId], clock);
     }
-    if (phase === 'NIGHT') {
-      drawNightSleepingCots(targetWorldCtx, sortedActors, currentOpts, clock);
-    }
     for (const actor of sortedActors) {
-      drawChibiCharacter(targetWorldCtx, actor, clock, currentOpts, phase);
+      drawChibiCharacter(targetWorldCtx, actor, clock, currentOpts, phase, timeSlot);
     }
+    drawOverheadSkylightFrames(targetWorldCtx, phase, clock);
     drawTimeOfDayLighting(targetWorldCtx, phase, timeSlot, clock);
     drawWorldRoomFrames(targetWorldCtx, currentOpts, crimeRoomId, clock);
     targetWorldCtx.restore();
 
-    // 2. Blit worldCanvas to display canvas using camera pan/zoom with nearest-neighbor sharpness
+    // 2. Composite via GPU WebGL Normal/Bloom/Point-Light Shader (with automatic 2D nearest-neighbor fallback)
+    let compositedByShader = false;
     if (worldCanvas && worldCtx) {
-      ctx.save();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.imageSmoothingEnabled = false;
-      ctx.fillStyle = '#07090f';
-      ctx.fillRect(0, 0, viewport.backingW, viewport.backingH);
+      compositedByShader = renderWorldWithWebGLShader(phase, timeSlot, clock, sortedActors, crimeRoomId);
+      if (!compositedByShader) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#05070e';
+        ctx.fillRect(0, 0, viewport.backingW, viewport.backingH);
 
-      const effScale = getEffectiveScale();
-      const dpr = viewport.dpr;
-      const destX = Math.round(((-WORLD_PAD - camera.x) * effScale + viewport.centerX) * dpr);
-      const destY = Math.round(((-WORLD_PAD - camera.y) * effScale + viewport.centerY) * dpr);
-      const destW = Math.round(BUFFER_W * effScale * dpr);
-      const destH = Math.round(BUFFER_H * effScale * dpr);
+        const effScale = getEffectiveScale();
+        const dpr = viewport.dpr;
+        const destX = Math.round(((-WORLD_PAD - camera.x) * effScale + viewport.centerX) * dpr);
+        const destY = Math.round(((-WORLD_PAD - camera.y) * effScale + viewport.centerY) * dpr);
+        const destW = Math.round(BUFFER_W * effScale * dpr);
+        const destH = Math.round(BUFFER_H * effScale * dpr);
 
-      ctx.drawImage(worldCanvas, 0, 0, BUFFER_W, BUFFER_H, destX, destY, destW, destH);
-      ctx.restore();
+        ctx.drawImage(worldCanvas, 0, 0, BUFFER_W, BUFFER_H, destX, destY, destW, destH);
+        ctx.restore();
+      }
     }
 
-    // 3. Draw crisp screen-space Vietnamese UI overlays (headers, unread pills, nameplates, bubbles, HUD)
+    // 3. Draw razor-sharp screen-space Vietnamese UI overlays on top
     screenHitBoxes = {
       hudButtons: [],
       edgeAlerts: [],
@@ -2725,6 +3235,8 @@
         return r.id;
       }
     }
+    const cabin = findBedroomCabinAt(lx, ly);
+    if (cabin) return cabin.wingId;
     return null;
   }
 
@@ -2783,7 +3295,6 @@
     if (ev.button !== undefined && ev.button !== 0 && ev.button !== 1) return;
     const pt = getScreenPointerPos(ev);
     if (!pt) return;
-    // Do not start a pan drag on fallback HUD buttons
     if (hitTestBoxList(screenHitBoxes.hudButtons, pt.sx, pt.sy)) return;
 
     dragState.active = true;
@@ -3001,7 +3512,7 @@
   }
 
   // =========================================================================
-  // PUBLIC CAMERA CONTROL METHODS
+  // PUBLIC CAMERA CONTROL & LIFECYCLE METHODS
   // =========================================================================
   function setZoom(nextZoom, anchor = null) {
     const z = clamp(Number(nextZoom) || 1, MIN_ZOOM, MAX_ZOOM);
@@ -3009,7 +3520,6 @@
     let nextY = camera.targetY;
 
     if (anchor && typeof anchor.screenX === 'number' && typeof anchor.screenY === 'number') {
-      // Pin the world point currently under (screenX, screenY)
       const worldUnderCursor = screenToWorld(anchor.screenX, anchor.screenY);
       const nextScale = viewport.baseScale * z || 1;
       nextX = worldUnderCursor.x - (anchor.screenX - viewport.centerX) / nextScale;
@@ -3026,7 +3536,6 @@
       nextX = anchor.worldX;
       nextY = anchor.worldY;
     } else if (camera.mode === 'overview' && z > 1.08 && currentOpts.activeRoomId && ROOMS[currentOpts.activeRoomId]) {
-      // Zooming in from overview via (+) toolbar button gently biases toward active camera room
       const rc = getRoomCenter(currentOpts.activeRoomId);
       nextX = camera.targetX + (rc.x - camera.targetX) * 0.45;
       nextY = camera.targetY + (rc.y - camera.targetY) * 0.45;
@@ -3144,9 +3653,6 @@
     };
   }
 
-  // =========================================================================
-  // PUBLIC LIFECYCLE API (mount, update, destroy)
-  // =========================================================================
   function mount(canvasEl, handlers = {}) {
     if (!canvasEl) return;
     if (canvas === canvasEl && rafId) {
@@ -3239,7 +3745,6 @@
       syncActorsFromState(currentState);
     }
 
-    // Optional v5 camera directives via update() options
     if (opts.followSpeaker !== undefined) {
       setFollowMode(Boolean(opts.followSpeaker));
     }
@@ -3254,7 +3759,6 @@
       !camera.followEnabled &&
       ROOMS[opts.activeRoomId]
     ) {
-      // When zoomed into a room and GM switches room camera tab, smoothly glide to the new room!
       focusRoom(opts.activeRoomId, { zoom: camera.targetZoom });
     }
   }
@@ -3306,6 +3810,9 @@
     LOGICAL_W,
     LOGICAL_H,
     ROOMS,
+    PRIVATE_BEDROOMS,
+    SKYLIGHTS,
+    EXTERIOR_WINDOWS,
     NIGHT_DORM_ROOMS,
     getEffectivePlayerRoom,
     mount,
